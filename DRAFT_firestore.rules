@@ -1,0 +1,260 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 0. Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ------------------------------------------------------------------------
+    // Primitive Helpers (Phase 3)
+    // ------------------------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function userProfileExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    // ------------------------------------------------------------------------
+    // Validation Blueprints (Phase 4 — Pillar 2)
+    // ------------------------------------------------------------------------
+    function isValidUserPublicProfile(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'name', 'university', 'department', 'semester', 'rollNumber', 'bio', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'name', 'university', 'department', 'semester', 'rollNumber', 'bio', 'createdAt', 'updatedAt'
+        ])
+        && data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128
+        && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && data.university is string && data.university.size() >= 2 && data.university.size() <= 120
+        && data.department is string && data.department.size() >= 2 && data.department.size() <= 100
+        && data.semester is string && data.semester.size() >= 1 && data.semester.size() <= 40
+        && data.rollNumber is string && data.rollNumber.size() >= 1 && data.rollNumber.size() <= 40
+        && data.bio is string && data.bio.size() <= 300
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'email', 'emailReminders', 'weeklyDigest', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'email', 'emailReminders', 'weeklyDigest', 'createdAt', 'updatedAt'
+        ])
+        && data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128
+        && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 150
+        && data.email == request.auth.token.email
+        && data.emailReminders is bool
+        && data.weeklyDigest is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTask(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'title', 'description', 'category', 'priority', 'dueDate', 'completed', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'title', 'description', 'category', 'priority', 'dueDate', 'completed', 'createdAt', 'updatedAt'
+        ])
+        && data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128
+        && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 120
+        && data.description is string && data.description.size() <= 500
+        && data.category is string && data.category.size() <= 20
+        && data.category in ['University', 'Assignments', 'Projects', 'Exams', 'Personal']
+        && data.priority is string && data.priority.size() <= 10
+        && data.priority in ['High', 'Medium', 'Low']
+        && data.dueDate is string && data.dueDate.size() == 10
+        && data.dueDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.completed is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSupportTicket(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'name', 'topic', 'subject', 'message', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'name', 'topic', 'subject', 'message', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128
+        && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && data.topic is string && data.topic.size() <= 40
+        && data.topic in ['Account & Profile', 'Task Sync & Storage', 'Academic Categories', 'Bug Report', 'Feature Request']
+        && data.subject is string && data.subject.size() >= 3 && data.subject.size() <= 120
+        && data.message is string && data.message.size() >= 10 && data.message.size() <= 1000
+        && data.status is string && data.status.size() <= 20
+        && data.status in ['open', 'resolved']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ------------------------------------------------------------------------
+    // Collection Rules
+    // ------------------------------------------------------------------------
+
+    // 1. User Public Academic Profile: /users/{userId}
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserPublicProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserPublicProfile(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'university', 'department', 'semester', 'rollNumber', 'bio', 'updatedAt'
+          ])
+        );
+
+      allow delete: if false;
+
+      // 2. Isolated User PII Subcollection: /users/{userId}/private/{docId}
+      match /private/{docId} {
+        allow get: if isOwner(userId) && isValidId(userId) && docId == 'info';
+        allow list: if false;
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && docId == 'info'
+          && isValidUserPrivateInfo(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && userProfileExists(userId);
+
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && docId == 'info'
+          && isValidUserPrivateInfo(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().email == existing().email
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'emailReminders', 'weeklyDigest', 'updatedAt'
+            ])
+          )
+          && userProfileExists(userId);
+
+        allow delete: if false;
+      }
+
+      // 3. Student Tasks Subcollection: /users/{userId}/tasks/{taskId}
+      match /tasks/{taskId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(taskId) && existing().userId == request.auth.uid;
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(taskId)
+          && isValidTask(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && userProfileExists(userId);
+
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(taskId)
+          && isValidTask(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action 1: Toggle task completion status
+            (incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt']))
+            ||
+            // Action 2: Edit task details
+            (incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'description', 'category', 'priority', 'dueDate', 'completed', 'updatedAt'
+            ]))
+          )
+          && userProfileExists(userId);
+
+        allow delete: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(taskId)
+          && existing().userId == request.auth.uid
+          && userProfileExists(userId);
+      }
+
+      // 4. Customer Support Tickets Subcollection: /users/{userId}/supportTickets/{ticketId}
+      match /supportTickets/{ticketId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(ticketId) && existing().userId == request.auth.uid;
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(ticketId)
+          && isValidSupportTicket(incoming(), userId)
+          && incoming().status == 'open'
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && userProfileExists(userId);
+
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(ticketId)
+          && isValidSupportTicket(incoming(), userId)
+          && existing().status != 'resolved'
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Mark ticket resolved or update message
+            incoming().diff(existing()).affectedKeys().hasOnly(['message', 'status', 'updatedAt'])
+          )
+          && userProfileExists(userId);
+
+        allow delete: if false;
+      }
+    }
+  }
+}

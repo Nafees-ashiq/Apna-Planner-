@@ -1,0 +1,232 @@
+{
+  "entities": {
+    "UserPublicProfile": {
+      "title": "UserPublicProfile",
+      "description": "Publicly readable academic profile details for an Apna Planner student.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the student",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "university": {
+          "type": "string",
+          "description": "University or institution name",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "department": {
+          "type": "string",
+          "description": "Academic degree or department (e.g., BS Software Engineering)",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "semester": {
+          "type": "string",
+          "description": "Current semester label (e.g., 6th Semester)",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "rollNumber": {
+          "type": "string",
+          "description": "University student registration or roll number",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "bio": {
+          "type": "string",
+          "description": "Short student bio or academic focus",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": ["userId", "name", "university", "department", "semester", "rollNumber", "bio", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Strictly isolated PII document containing the student's email and account preferences.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified student email address",
+          "minLength": 3,
+          "maxLength": 150
+        },
+        "emailReminders": {
+          "type": "boolean",
+          "description": "Whether deadline email reminders are enabled"
+        },
+        "weeklyDigest": {
+          "type": "boolean",
+          "description": "Whether weekly academic progress summary is enabled"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": ["userId", "email", "emailReminders", "weeklyDigest", "createdAt", "updatedAt"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "Academic or personal task owned by a specific university student.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID of the student who owns the task",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the task",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed task notes and deliverables",
+          "maxLength": 500
+        },
+        "category": {
+          "type": "string",
+          "description": "Task category",
+          "enum": ["University", "Assignments", "Projects", "Exams", "Personal"]
+        },
+        "priority": {
+          "type": "string",
+          "description": "Task priority level",
+          "enum": ["High", "Medium", "Low"]
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "Due date in YYYY-MM-DD format",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the task is completed"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when task was created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when task was last modified"
+        }
+      },
+      "required": ["userId", "title", "description", "category", "priority", "dueDate", "completed", "createdAt", "updatedAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Customer support feedback or help request submitted by an authenticated student.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID of the student submitting the feedback",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the student",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "topic": {
+          "type": "string",
+          "description": "Support help category",
+          "enum": ["Account & Profile", "Task Sync & Storage", "Academic Categories", "Bug Report", "Feature Request"]
+        },
+        "subject": {
+          "type": "string",
+          "description": "Brief summary of the support request",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "description": "Full support question or feedback details",
+          "minLength": 10,
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "description": "Ticket resolution status",
+          "enum": ["open", "resolved"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when ticket was created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when ticket was updated"
+        }
+      },
+      "required": ["userId", "name", "topic", "subject", "message", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserPublicProfile",
+      "description": "Student public academic profile documents"
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": "UserPrivateInfo",
+      "description": "Isolated PII subcollection for student email and notification preferences"
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": "Task",
+      "description": "Per-student subcollection of academic and personal tasks"
+    },
+    "/users/{userId}/supportTickets/{ticketId}": {
+      "schema": "SupportTicket",
+      "description": "Per-student subcollection of customer support tickets and feedback submissions"
+    }
+  }
+}

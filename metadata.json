@@ -1,0 +1,6 @@
+{
+  "name": "Apna Planner",
+  "description": "A modern, responsive web-based task management application for university students built with HTML5, CSS3, Bootstrap 5, and JavaScript.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

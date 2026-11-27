@@ -1,0 +1,381 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  calculateStatistics,
+  validateTaskInput,
+  validateSignupInput,
+  validateLoginInput,
+  validateProfileInput,
+  validateSupportInput,
+  filterAndSortTasks,
+  isTaskOverdue,
+  evaluateTaskDeadlineNotification,
+  detectNewlyOverdueTasks,
+  CHAT_ROLES_CONFIG,
+  buildPlannerChatContext,
+  appendChatMessage,
+  generateLocalAcademicAssistantReply,
+  serializeTasksToBackupJson,
+  parseAndValidateImportedTasks,
+  buildSemesterScheduleReport,
+  THEMES,
+  resolveThemeConfig,
+  getSampleTasks,
+} from './app.js';
+
+const TODAY = '2026-11-27';
+
+test('isTaskOverdue correctly identifies uncompleted past-due tasks', () => {
+  assert.equal(isTaskOverdue({ dueDate: '2026-11-25', completed: false }, TODAY), true);
+  assert.equal(isTaskOverdue({ dueDate: '2026-11-25', completed: true }, TODAY), false);
+  assert.equal(isTaskOverdue({ dueDate: '2026-11-27', completed: false }, TODAY), false);
+  assert.equal(isTaskOverdue({ dueDate: '2026-11-30', completed: false }, TODAY), false);
+});
+
+test('evaluateTaskDeadlineNotification triggers toast alerts for High priority tasks and overdue transitions', () => {
+  // 1. Adding a High priority task (due today or upcoming) triggers high_priority toast
+  const highTaskAdded = evaluateTaskDeadlineNotification(
+    {
+      id: 't1',
+      title: 'Final Year Project Viva Slides',
+      category: 'Projects',
+      priority: 'High',
+      dueDate: TODAY,
+      completed: false,
+    },
+    null,
+    TODAY
+  );
+  assert.equal(highTaskAdded.triggered, true);
+  assert.equal(highTaskAdded.reason, 'high_priority');
+  assert.equal(highTaskAdded.type, 'warning');
+  assert.ok(highTaskAdded.message.includes('Final Year Project Viva Slides'));
+
+  // 2. Adding a Medium priority task that is not overdue does not trigger urgent deadline toast
+  const mediumTaskAdded = evaluateTaskDeadlineNotification(
+    {
+      id: 't2',
+      title: 'Read Chapter 4 Notes',
+      category: 'University',
+      priority: 'Medium',
+      dueDate: '2026-11-30',
+      completed: false,
+    },
+    null,
+    TODAY
+  );
+  assert.equal(mediumTaskAdded.triggered, false);
+
+  // 3. Task becomes overdue when due date moves before today
+  const prevPending = {
+    id: 't3',
+    title: 'Software Testing Lab Report',
+    category: 'Assignments',
+    priority: 'Medium',
+    dueDate: '2026-11-28',
+    completed: false,
+  };
+  const nowOverdue = {
+    ...prevPending,
+    dueDate: '2026-11-24',
+  };
+  const overdueTransition = evaluateTaskDeadlineNotification(nowOverdue, prevPending, TODAY);
+  assert.equal(overdueTransition.triggered, true);
+  assert.equal(overdueTransition.reason, 'overdue');
+  assert.equal(overdueTransition.type, 'danger');
+  assert.ok(overdueTransition.message.includes('has become overdue'));
+
+  // 4. Adding a High priority task that is also already overdue triggers combined high_priority_overdue alert
+  const highOverdueAdded = evaluateTaskDeadlineNotification(
+    {
+      id: 't4',
+      title: 'Urgent Compiler Construction Submission',
+      category: 'Assignments',
+      priority: 'High',
+      dueDate: '2026-11-20',
+      completed: false,
+    },
+    null,
+    TODAY
+  );
+  assert.equal(highOverdueAdded.triggered, true);
+  assert.equal(highOverdueAdded.reason, 'high_priority_overdue');
+  assert.equal(highOverdueAdded.type, 'danger');
+});
+
+test('detectNewlyOverdueTasks identifies newly overdue uncompleted tasks without duplicating notified IDs', () => {
+  const sampleTasks = getSampleTasks(TODAY);
+  // First pass with no previously notified IDs finds task-sample-2
+  const firstCheck = detectNewlyOverdueTasks(sampleTasks, [], TODAY);
+  assert.equal(firstCheck.newlyOverdueTasks.length, 1);
+  assert.equal(firstCheck.newlyOverdueTasks[0].id, 'task-sample-2');
+
+  // Second pass with activeOverdueIds already recorded returns 0 newly overdue tasks
+  const secondCheck = detectNewlyOverdueTasks(sampleTasks, firstCheck.activeOverdueIds, TODAY);
+  assert.equal(secondCheck.newlyOverdueTasks.length, 0);
+});
+
+test('calculateStatistics computes total, completed, pending, overdue, and view counts accurately', () => {
+  const sampleTasks = getSampleTasks(TODAY);
+  const stats = calculateStatistics(sampleTasks, TODAY);
+
+  assert.equal(stats.total, 8);
+  assert.equal(stats.completed, 2);
+  assert.equal(stats.pending, 6);
+  assert.equal(stats.overdue, 1);
+  assert.equal(stats.completionRate, 25);
+  assert.equal(stats.byPriority.High.total, 4);
+  assert.equal(stats.byPriority.Medium.total, 3);
+  assert.equal(stats.byPriority.Low.total, 1);
+  assert.equal(stats.viewCounts.today, 2);
+  assert.equal(stats.viewCounts.upcoming, 3);
+  assert.equal(stats.viewCounts.completed, 2);
+});
+
+test('validateTaskInput enforces required title, valid category, priority, and date format', () => {
+  const validResult = validateTaskInput({
+    title: 'Software Engineering Viva Slides',
+    category: 'Projects',
+    priority: 'High',
+    dueDate: '2026-11-30',
+  });
+  assert.equal(validResult.valid, true);
+
+  const invalidResult = validateTaskInput({
+    title: 'Hi',
+    category: 'InvalidCat',
+    priority: 'InvalidPrio',
+    dueDate: '',
+  });
+  assert.equal(invalidResult.valid, false);
+  assert.ok(invalidResult.errors.title);
+  assert.ok(invalidResult.errors.category);
+  assert.ok(invalidResult.errors.priority);
+  assert.ok(invalidResult.errors.dueDate);
+});
+
+test('validateSignupInput, validateLoginInput, validateProfileInput, and validateSupportInput enforce form rules', () => {
+  assert.equal(
+    validateSignupInput({
+      name: 'Ayesha Khan',
+      email: 'ayesha@comsats.edu.pk',
+      password: 'Password123',
+      confirmPassword: 'Password123',
+    }).valid,
+    true
+  );
+  assert.equal(
+    validateSignupInput({
+      name: 'A',
+      email: 'bad-email',
+      password: '123',
+      confirmPassword: '456',
+    }).valid,
+    false
+  );
+
+  assert.equal(
+    validateLoginInput({ email: 'student@apnaplanner.edu.pk', password: 'Student@123' }).valid,
+    true
+  );
+  assert.equal(validateLoginInput({ email: 'invalid', password: '' }).valid, false);
+
+  assert.equal(
+    validateProfileInput({
+      name: 'Ayesha Khan',
+      email: 'student@apnaplanner.edu.pk',
+      university: 'COMSATS University',
+      department: 'BS Software Engineering',
+    }).valid,
+    true
+  );
+
+  assert.equal(
+    validateSupportInput({
+      name: 'Ayesha Khan',
+      topic: 'Task Sync & Storage',
+      subject: 'Question about Local Storage sync',
+      message: 'Does Apna Planner automatically persist my tasks when offline?',
+    }).valid,
+    true
+  );
+  assert.equal(
+    validateSupportInput({
+      name: '',
+      topic: 'Invalid',
+      subject: 'Hi',
+      message: 'Short',
+    }).valid,
+    false
+  );
+});
+
+test('filterAndSortTasks filters by view, category, priority, search, and sorts properly', () => {
+  const sampleTasks = getSampleTasks(TODAY);
+
+  const todayTasks = filterAndSortTasks(sampleTasks, { view: 'today' }, TODAY);
+  assert.equal(todayTasks.length, 2);
+
+  const highPriorityExams = filterAndSortTasks(
+    sampleTasks,
+    { view: 'all', category: 'Exams', priority: 'High' },
+    TODAY
+  );
+  assert.equal(highPriorityExams.length, 1);
+  assert.ok(highPriorityExams[0].title.includes('Database Systems'));
+
+  const searchSrs = filterAndSortTasks(sampleTasks, { view: 'all', search: 'IEEE-830' }, TODAY);
+  assert.equal(searchSrs.length, 1);
+});
+
+test('Gemini multi-turn chatbot helpers build planner context and maintain conversation history', () => {
+  assert.equal(CHAT_ROLES_CONFIG.study_planner.model, 'gemini-4-hydrogen');
+  assert.equal(CHAT_ROLES_CONFIG.quick_triage.model, 'gemini-3.1-flash-lite');
+
+  const sampleTasks = getSampleTasks(TODAY);
+  const ctx = buildPlannerChatContext(
+    sampleTasks,
+    { name: 'Ayesha Khan', department: 'BS Software Engineering', semester: '6th Semester' },
+    TODAY
+  );
+  assert.ok(ctx.includes('Ayesha Khan'));
+  assert.ok(ctx.includes('OVERDUE'));
+  assert.ok(ctx.includes('Operating Systems Lab 08'));
+
+  let history = appendChatMessage([], 'user', 'What should I study first?', { roleLabel: 'You' });
+  history = appendChatMessage(history, 'model', 'Start with Operating Systems Lab 08.', {
+    roleLabel: 'Semester Study Coach',
+    model: 'gemini-4-hydrogen',
+  });
+  assert.equal(history.length, 2);
+  assert.equal(history[0].role, 'user');
+  assert.equal(history[1].role, 'model');
+  assert.equal(history[1].model, 'gemini-4-hydrogen');
+
+  const localReply = generateLocalAcademicAssistantReply(
+    'hi',
+    'study_planner',
+    sampleTasks,
+    { name: 'Ayesha Khan', department: 'BS Software Engineering' },
+    TODAY
+  );
+  assert.ok(localReply.includes('Ayesha Khan'));
+  assert.ok(localReply.includes('Operating Systems Lab 08'));
+});
+
+test('serializeTasksToBackupJson and parseAndValidateImportedTasks perform safe offline JSON backup and restore', () => {
+  const sampleTasks = getSampleTasks(TODAY);
+  const exportedJson = serializeTasksToBackupJson(sampleTasks, TODAY);
+  const parsedExport = JSON.parse(exportedJson);
+
+  assert.equal(parsedExport.app, 'Apna Planner');
+  assert.equal(parsedExport.taskCount, 8);
+  assert.equal(parsedExport.tasks.length, 8);
+
+  // Round-trip import of wrapped backup format
+  const importResult = parseAndValidateImportedTasks(exportedJson, TODAY);
+  assert.equal(importResult.valid, true);
+  assert.equal(importResult.tasks.length, 8);
+  assert.equal(importResult.skippedCount, 0);
+  assert.equal(importResult.tasks[0].title, sampleTasks[0].title);
+
+  // Direct array import with 1 valid task and 1 invalid task
+  const mixedArrayJson = JSON.stringify([
+    {
+      id: 'backup-task-1',
+      title: 'Compiler Construction Final Project Demo',
+      description: 'Prepare AST & code generation slides',
+      category: 'Projects',
+      priority: 'High',
+      dueDate: '2026-12-05',
+      completed: false,
+    },
+    {
+      id: 'bad-task',
+      title: 'X',
+      category: 'InvalidCategory',
+      priority: 'High',
+      dueDate: 'not-a-date',
+    },
+  ]);
+
+  const mixedResult = parseAndValidateImportedTasks(mixedArrayJson, TODAY);
+  assert.equal(mixedResult.valid, true);
+  assert.equal(mixedResult.tasks.length, 1);
+  assert.equal(mixedResult.skippedCount, 1);
+  assert.equal(mixedResult.tasks[0].title, 'Compiler Construction Final Project Demo');
+
+  // Malformed JSON is rejected safely
+  const malformedResult = parseAndValidateImportedTasks('{bad json', TODAY);
+  assert.equal(malformedResult.valid, false);
+  assert.ok(malformedResult.error.includes('Invalid JSON'));
+});
+
+test('buildSemesterScheduleReport builds structured academic schedule and filters by report scope', () => {
+  const sampleTasks = getSampleTasks(TODAY);
+  const studentProfile = {
+    name: 'Ayesha Khan',
+    rollNumber: 'FA23-BSE-042',
+    department: 'BS Software Engineering',
+    semester: '6th Semester',
+    university: 'COMSATS University Islamabad',
+  };
+
+  const fullReport = buildSemesterScheduleReport(
+    sampleTasks,
+    studentProfile,
+    { scope: 'all' },
+    TODAY
+  );
+  assert.equal(fullReport.generatedDate, TODAY);
+  assert.equal(fullReport.student.name, 'Ayesha Khan');
+  assert.equal(fullReport.kpis.total, 8);
+  assert.equal(fullReport.kpis.completed, 2);
+  assert.equal(fullReport.kpis.pending, 6);
+  assert.equal(fullReport.kpis.overdue, 1);
+  assert.equal(fullReport.categoryRows.length, 5);
+  assert.equal(fullReport.scheduleRows.length, 8);
+  // Chronologically sorted by dueDate ascending
+  assert.ok(fullReport.scheduleRows[0].dueDate <= fullReport.scheduleRows[1].dueDate);
+
+  const highOnlyReport = buildSemesterScheduleReport(
+    sampleTasks,
+    studentProfile,
+    { scope: 'high' },
+    TODAY
+  );
+  assert.equal(highOnlyReport.scopeLabel, 'High Priority Deadlines');
+  assert.equal(highOnlyReport.scheduleRows.length, 4);
+  assert.ok(highOnlyReport.scheduleRows.every((r) => r.priority === 'High'));
+
+  const pendingOnlyReport = buildSemesterScheduleReport(
+    sampleTasks,
+    studentProfile,
+    { scope: 'pending' },
+    TODAY
+  );
+  assert.equal(pendingOnlyReport.scheduleRows.length, 6);
+  assert.ok(pendingOnlyReport.scheduleRows.every((r) => !r.completed));
+});
+
+test('resolveThemeConfig validates default, light, and dark themes and falls back safely', () => {
+  assert.deepEqual(THEMES, ['default', 'light', 'dark']);
+
+  const defaultCfg = resolveThemeConfig('default');
+  assert.equal(defaultCfg.id, 'default');
+  assert.equal(defaultCfg.bsTheme, 'light');
+
+  const lightCfg = resolveThemeConfig('LIGHT');
+  assert.equal(lightCfg.id, 'light');
+  assert.equal(lightCfg.bsTheme, 'light');
+
+  const darkCfg = resolveThemeConfig('dark');
+  assert.equal(darkCfg.id, 'dark');
+  assert.equal(darkCfg.bsTheme, 'dark');
+  assert.equal(darkCfg.centerValueFill, '#f8fafc');
+
+  const fallbackCfg = resolveThemeConfig('unknown-theme');
+  assert.equal(fallbackCfg.id, 'default');
+});
+
+
