@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Customer Support — Apna Planner</title>
+    <meta name="description" content="Apna Planner Student Help Desk, FAQ knowledge base, and direct campus contact at Department of Software Computer Science, Arid BIS, Computer Lab 01." />
+    <link rel="icon" href="/favicon.ico" />
+
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- Bootstrap 5.3 CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
+
+    <!-- Bootstrap Icons CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <!-- Shared Application Stylesheet -->
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body class="public-page-body" data-page="support">
+    <!-- Public Header -->
+    <header class="public-header">
+      <div class="public-header-inner">
+        <a href="index.html" class="brand-lockup" id="brandHomeLink">
+          <span class="brand-icon" aria-hidden="true">
+            <i class="bi bi-mortarboard-fill"></i>
+          </span>
+          <span class="brand-name">Apna Planner</span>
+        </a>
+
+        <nav class="public-nav-center d-none d-lg-flex" aria-label="Primary Site Navigation">
+          <a href="index.html" class="public-nav-link">Home</a>
+          <a href="features.html" class="public-nav-link">Features</a>
+          <a href="about.html" class="public-nav-link">About</a>
+          <a href="support.html" class="public-nav-link active">Support</a>
+          <a href="dashboard.html" class="public-nav-link d-none" data-auth-visible="logged-in">Dashboard</a>
+          <a href="tasks.html" class="public-nav-link d-none" data-auth-visible="logged-in">Tasks</a>
+          <a href="calendar.html" class="public-nav-link d-none" data-auth-visible="logged-in">Calendar</a>
+          <a href="profile.html" class="public-nav-link d-none" data-auth-visible="logged-in">Profile</a>
+        </nav>
+
+        <div class="public-header-actions">
+          <div class="theme-switcher-group d-none d-sm-inline-flex" id="headerThemeSwitcher" role="group" aria-label="Workspace Theme Switcher">
+            <button type="button" class="theme-switch-btn active" data-theme-option="default" title="Default Theme" aria-pressed="true">
+              <i class="bi bi-palette"></i>
+              <span>Default</span>
+            </button>
+            <button type="button" class="theme-switch-btn" data-theme-option="light" title="Light Theme" aria-pressed="false">
+              <i class="bi bi-sun"></i>
+              <span>Light</span>
+            </button>
+            <button type="button" class="theme-switch-btn" data-theme-option="dark" title="Dark Theme" aria-pressed="false">
+              <i class="bi bi-moon-stars"></i>
+              <span>Dark</span>
+            </button>
+          </div>
+
+          <a href="login.html" class="btn btn-outline-secondary btn-sm px-3 fw-semibold" data-auth-visible="logged-out">Login</a>
+          <a href="signup.html" class="btn btn-primary btn-sm px-3 fw-semibold" data-auth-visible="logged-out">Sign Up</a>
+
+          <a href="dashboard.html" class="btn btn-primary btn-sm px-3 fw-semibold d-none" data-auth-visible="logged-in">Open Workspace</a>
+          <button type="button" class="btn btn-outline-danger btn-sm px-3 fw-semibold d-none" data-auth-visible="logged-in" id="topNavLogout">Logout</button>
+        </div>
+      </div>
+
+      <div class="d-flex d-lg-none border-top px-3 py-2 gap-2 overflow-auto bg-body">
+        <a href="index.html" class="public-nav-link py-1 px-2">Home</a>
+        <a href="features.html" class="public-nav-link py-1 px-2">Features</a>
+        <a href="about.html" class="public-nav-link py-1 px-2">About</a>
+        <a href="support.html" class="public-nav-link active py-1 px-2">Support</a>
+        <a href="dashboard.html" class="public-nav-link py-1 px-2 d-none" data-auth-visible="logged-in">Dashboard</a>
+      </div>
+    </header>
+
+    <main class="public-main" id="pageSupport">
+      <section class="public-section-band band-canvas">
+        <div class="public-container">
+          <!-- Help Categories Strip -->
+          <div class="mb-4">
+            <p class="section-kicker mb-1">Student Help Desk</p>
+            <h1 class="h3 fw-bold text-dark mb-1">Customer Support &amp; Knowledge Base</h1>
+            <p class="text-secondary small mb-0">
+              Select a help category below, browse frequently asked questions, or submit a support ticket.
+            </p>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-12 col-sm-6 col-lg-3">
+              <button type="button" class="surface-card support-cat-card w-100 text-start" data-support-topic="Account & Profile">
+                <div class="feature-icon-box stat-icon-blue mb-2">
+                  <i class="bi bi-person-gear"></i>
+                </div>
+                <h2 class="h6 fw-bold text-dark mb-1">Account &amp; Profile</h2>
+                <p class="text-secondary small mb-0">Login, registration, semester roll number, and profile updates.</p>
+              </button>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-3">
+              <button type="button" class="surface-card support-cat-card w-100 text-start" data-support-topic="Task Sync & Storage">
+                <div class="feature-icon-box stat-icon-green mb-2">
+                  <i class="bi bi-database-check"></i>
+                </div>
+                <h2 class="h6 fw-bold text-dark mb-1">Task Sync &amp; Storage</h2>
+                <p class="text-secondary small mb-0">Local Storage backup, sample task reset, and cloud database sync.</p>
+              </button>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-3">
+              <button type="button" class="surface-card support-cat-card w-100 text-start" data-support-topic="Academic Categories">
+                <div class="feature-icon-box stat-icon-amber mb-2">
+                  <i class="bi bi-journal-bookmark"></i>
+                </div>
+                <h2 class="h6 fw-bold text-dark mb-1">Academic Categories</h2>
+                <p class="text-secondary small mb-0">Organizing assignments, exams, university meetings, and projects.</p>
+              </button>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-3">
+              <button type="button" class="surface-card support-cat-card w-100 text-start" data-support-topic="Bug Report">
+                <div class="feature-icon-box stat-icon-red mb-2">
+                  <i class="bi bi-bug"></i>
+                </div>
+                <h2 class="h6 fw-bold text-dark mb-1">Bug Reports &amp; Ideas</h2>
+                <p class="text-secondary small mb-0">Report UI issues or request new student productivity features.</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- FAQ Accordion & Feedback Form Row -->
+          <div class="row g-4">
+            <div class="col-12 col-lg-6">
+              <div class="surface-card mb-3">
+                <h2 class="surface-title mb-3">Frequently Asked Questions (FAQ)</h2>
+                <div class="accordion custom-accordion" id="supportFaqAccordion">
+                  <div class="accordion-item">
+                    <h3 class="accordion-header">
+                      <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapseOne" aria-expanded="true" aria-controls="faqCollapseOne">
+                        How does Apna Planner save my tasks and profile data?
+                      </button>
+                    </h3>
+                    <div id="faqCollapseOne" class="accordion-collapse collapse show" data-bs-parent="#supportFaqAccordion">
+                      <div class="accordion-body small text-secondary">
+                        Apna Planner automatically saves your tasks, user profile, and support tickets in browser Local Storage scoped to your unique user ID so your data persists immediately after refreshing.
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="accordion-item">
+                    <h3 class="accordion-header">
+                      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapseTwo" aria-expanded="false" aria-controls="faqCollapseTwo">
+                        How can I restore the default BS Software Engineering demo tasks?
+                      </button>
+                    </h3>
+                    <div id="faqCollapseTwo" class="accordion-collapse collapse" data-bs-parent="#supportFaqAccordion">
+                      <div class="accordion-body small text-secondary">
+                        Once logged into your workspace, click <strong>"Reset Demo Tasks"</strong> in the sidebar or on the Settings page at any time to restore the 8 realistic BS Software Engineering sample tasks.
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="accordion-item">
+                    <h3 class="accordion-header">
+                      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapseThree" aria-expanded="false" aria-controls="faqCollapseThree">
+                        How are Overdue tasks calculated on the Dashboard?
+                      </button>
+                    </h3>
+                    <div id="faqCollapseThree" class="accordion-collapse collapse" data-bs-parent="#supportFaqAccordion">
+                      <div class="accordion-body small text-secondary">
+                        Any task that is not marked as completed and has a due date strictly earlier than today's local calendar date is automatically highlighted in red and counted under the Overdue statistic card.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Direct Contact Information Card -->
+              <div class="surface-card">
+                <h2 class="surface-title mb-2">Direct Campus &amp; Support Contact</h2>
+                <p class="surface-subtitle mb-3">Reach the Apna Planner BS Software Engineering project team</p>
+                <div class="d-flex flex-column gap-2 small">
+                  <div class="d-flex align-items-center gap-2 text-secondary">
+                    <i class="bi bi-envelope text-primary"></i>
+                    <span>support@apnaplanner.edu.pk</span>
+                  </div>
+                  <div class="d-flex align-items-center gap-2 text-secondary">
+                    <i class="bi bi-geo-alt text-primary"></i>
+                    <span id="supportCampusLocationText">Department of Software Computer Science, Arid BIS, Computer Lab 01</span>
+                  </div>
+                  <div class="d-flex align-items-center gap-2 text-secondary">
+                    <i class="bi bi-clock text-primary"></i>
+                    <span>Student Support Hours: Mon – Fri, 09:00 AM – 05:00 PM</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Customer Support Feedback Form -->
+            <div class="col-12 col-lg-6">
+              <div class="surface-card h-100">
+                <div class="surface-card-header">
+                  <div>
+                    <h2 class="surface-title">Submit Feedback or Support Request</h2>
+                    <p class="surface-subtitle">Send us a message and track your submitted tickets below</p>
+                  </div>
+                </div>
+
+                <form id="supportFeedbackForm" novalidate>
+                  <div class="row g-3 mb-3">
+                    <div class="col-12 col-sm-6">
+                      <label for="supportNameInput" class="form-label">Your Name <span class="text-danger">*</span></label>
+                      <input type="text" id="supportNameInput" class="form-control custom-input" value="Ayesha Khan" required />
+                      <div class="invalid-feedback">Please enter your name.</div>
+                    </div>
+                    <div class="col-12 col-sm-6">
+                      <label for="supportTopicSelect" class="form-label">Help Category <span class="text-danger">*</span></label>
+                      <select id="supportTopicSelect" class="form-select custom-select" required>
+                        <option value="Account & Profile">Account &amp; Profile</option>
+                        <option value="Task Sync & Storage">Task Sync &amp; Storage</option>
+                        <option value="Academic Categories">Academic Categories</option>
+                        <option value="Bug Report">Bug Report</option>
+                        <option value="Feature Request">Feature Request</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="supportSubjectInput" class="form-label">Subject <span class="text-danger">*</span></label>
+                    <input
+                      type="text"
+                      id="supportSubjectInput"
+                      class="form-control custom-input"
+                      placeholder="e.g., Question about exporting semester schedule"
+                      required
+                    />
+                    <div class="invalid-feedback">Please enter a brief subject (at least 3 characters).</div>
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="supportMessageInput" class="form-label">Message / Feedback <span class="text-danger">*</span></label>
+                    <textarea
+                      id="supportMessageInput"
+                      class="form-control custom-input"
+                      rows="3"
+                      placeholder="Describe your question, feedback, or issue in detail (minimum 10 characters)..."
+                      required
+                    ></textarea>
+                    <div class="invalid-feedback">Please provide a detailed message (at least 10 characters).</div>
+                  </div>
+
+                  <button type="submit" class="btn btn-primary w-100 fw-semibold" id="submitSupportTicketBtn">
+                    <i class="bi bi-send me-1"></i>
+                    <span>Submit Feedback</span>
+                  </button>
+                </form>
+
+                <!-- Recent Submitted Tickets Log -->
+                <div class="mt-4 pt-3 border-top">
+                  <h3 class="nav-section-title px-0 mb-2">Your Recent Support Requests</h3>
+                  <div id="supportTicketsHistoryList" class="d-flex flex-column gap-2"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="public-footer">
+      <div class="public-container">
+        <div class="d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2 small text-secondary">
+          <div>
+            <strong class="text-dark">Apna Planner</strong> · University Student Task Management · BS Software Engineering Project
+          </div>
+          <div class="d-flex flex-wrap gap-3">
+            <a href="index.html" class="text-secondary text-decoration-none">Home</a>
+            <a href="features.html" class="text-secondary text-decoration-none">Features</a>
+            <a href="about.html" class="text-secondary text-decoration-none">About</a>
+            <a href="support.html" class="text-secondary text-decoration-none">Support</a>
+            <a href="login.html" class="text-secondary text-decoration-none" data-auth-visible="logged-out">Login</a>
+            <a href="dashboard.html" class="text-secondary text-decoration-none d-none" data-auth-visible="logged-in">Dashboard</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>

@@ -325,6 +325,33 @@ async function startServer() {
     }
   });
 
+  const multiPageSlugs = new Set([
+    'index',
+    'about',
+    'features',
+    'support',
+    'login',
+    'signup',
+    'dashboard',
+    'tasks',
+    'today',
+    'upcoming',
+    'calendar',
+    'completed',
+    'profile',
+    'settings',
+  ]);
+
+  app.use((req, _res, next) => {
+    if (req.method === 'GET' && !req.path.startsWith('/api/')) {
+      const trimmed = req.path.replace(/^\/+|\/+$/g, '').toLowerCase();
+      if (trimmed && multiPageSlugs.has(trimmed)) {
+        req.url = req.url.replace(req.path, `/${trimmed}.html`);
+      }
+    }
+    next();
+  });
+
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
       server: { middlewareMode: true },

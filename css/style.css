@@ -236,6 +236,7 @@ body {
   font-weight: 500;
   font-size: 0.875rem;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
   transition: background-color var(--transition-fast), color var(--transition-fast);
   white-space: nowrap;
@@ -244,6 +245,7 @@ body {
 .sidebar-link:hover {
   background-color: var(--bg-hover);
   color: var(--text-primary);
+  text-decoration: none;
 }
 
 .sidebar-link.active {
@@ -378,6 +380,7 @@ body {
   align-items: center;
   gap: 0.75rem;
   min-width: 0;
+  flex-shrink: 0;
 }
 
 .header-breadcrumb {
@@ -1157,18 +1160,16 @@ body {
 }
 
 .toast-deadline-alert {
-  border-left-width: 4px !important;
+  border-width: 1px !important;
 }
 
 .toast-urgent-high {
-  border-color: #fde68a !important;
-  border-left-color: var(--status-amber) !important;
+  border-color: var(--status-amber) !important;
   background-color: #ffffff !important;
 }
 
 .toast-urgent-overdue {
-  border-color: #fecaca !important;
-  border-left-color: var(--status-red) !important;
+  border-color: var(--status-red) !important;
   background-color: #ffffff !important;
 }
 
@@ -1405,7 +1406,7 @@ body {
 .header-top-nav {
   display: flex;
   align-items: center;
-  gap: 0.95rem;
+  gap: 0.7rem;
   flex-shrink: 0;
 }
 
@@ -1413,9 +1414,10 @@ body {
   border: none;
   background: transparent;
   padding: 0.35rem 0;
-  font-size: 0.825rem;
+  font-size: 0.8rem;
   font-weight: 500;
   color: var(--text-secondary);
+  text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
@@ -1425,12 +1427,14 @@ body {
 
 .top-nav-link:hover {
   color: var(--text-primary);
+  text-decoration: none;
 }
 
 .top-nav-link.active {
   color: var(--primary-blue);
   font-weight: 600;
   border-bottom-color: var(--primary-blue);
+  text-decoration: none;
 }
 
 .section-kicker {
@@ -1587,6 +1591,7 @@ body {
   padding: 0;
   color: var(--text-secondary);
   font-weight: 500;
+  text-decoration: none;
   cursor: pointer;
 }
 
@@ -2133,5 +2138,461 @@ body {
     page-break-inside: avoid;
   }
 }
+
+/* --------------------------------------------------------------------------
+   15. Multi-Page Public Editorial Layout (index.html, features.html, about.html,
+       support.html, login.html, signup.html)
+   -------------------------------------------------------------------------- */
+.public-page-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+.public-header {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.public-header-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.public-nav-center {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.public-nav-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.public-nav-link:hover {
+  color: var(--text-primary);
+  background-color: var(--bg-subtle);
+}
+
+.public-nav-link.active {
+  color: var(--primary-blue);
+  background-color: var(--primary-blue-subtle);
+  border-color: rgba(37, 99, 235, 0.18);
+}
+
+.public-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.public-main {
+  flex: 1;
+}
+
+.public-container {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+/* Structured Section Bands */
+.public-section-band {
+  padding: 4.25rem 0;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.public-section-band.band-surface {
+  background-color: var(--bg-surface);
+}
+
+.public-section-band.band-canvas {
+  background-color: var(--bg-canvas);
+}
+
+.public-section-header {
+  max-width: 680px;
+  margin-bottom: 2.5rem;
+}
+
+.public-section-title {
+  font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  line-height: 1.2;
+  margin-bottom: 0.65rem;
+}
+
+.public-section-desc {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  margin-bottom: 0;
+}
+
+/* Landing Hero Split */
+.public-hero-section {
+  padding: 4.5rem 0 4rem;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.public-hero-title {
+  font-size: clamp(2.1rem, 3.6vw, 3.1rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  color: var(--text-primary);
+}
+
+.public-hero-subtitle {
+  font-size: 1.075rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  max-width: 58ch;
+}
+
+.public-metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  padding-top: 1.75rem;
+  margin-top: 2rem;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.public-metric-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.public-metric-value {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.public-metric-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* How It Works Step Grid */
+.workflow-step-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.workflow-step-number {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--primary-blue);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 0.75rem;
+  display: inline-block;
+}
+
+/* Benefits Ledger Table / Matrix */
+.benefits-comparison-table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.benefits-comparison-table th,
+.benefits-comparison-table td {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border-hairline);
+  font-size: 0.875rem;
+  vertical-align: top;
+}
+
+.benefits-comparison-table th {
+  background-color: var(--bg-subtle);
+  font-weight: 700;
+  color: var(--text-primary);
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+/* Public CTA Section */
+.public-cta-box {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 2.75rem 2.5rem;
+}
+
+/* Public Multi-Column Footer */
+.public-footer {
+  background-color: var(--bg-surface);
+  border-top: 1px solid var(--border-hairline);
+  padding: 3rem 0 2rem;
+  margin-top: auto;
+}
+
+.public-footer-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-primary);
+  margin-bottom: 0.85rem;
+}
+
+.public-footer-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.public-footer-links a {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.public-footer-links a:hover {
+  color: var(--primary-blue);
+  text-decoration: underline;
+}
+
+/* --------------------------------------------------------------------------
+   16. Academic Monthly Calendar Grid (calendar.html)
+   -------------------------------------------------------------------------- */
+.calendar-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.calendar-month-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+  margin: 0;
+  min-width: 180px;
+  text-align: center;
+}
+
+.calendar-weekdays-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border: 1px solid var(--border-hairline);
+  border-bottom: none;
+  background-color: var(--bg-subtle);
+  border-top-left-radius: var(--radius-md);
+  border-top-right-radius: var(--radius-md);
+}
+
+.calendar-weekday-cell {
+  padding: 0.6rem 0.5rem;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  border-right: 1px solid var(--border-hairline);
+}
+
+.calendar-weekday-cell:last-child {
+  border-right: none;
+}
+
+.calendar-days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-left: 1px solid var(--border-hairline);
+  border-top: 1px solid var(--border-hairline);
+  background-color: var(--bg-surface);
+  border-bottom-left-radius: var(--radius-md);
+  border-bottom-right-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.calendar-day-cell {
+  min-height: 112px;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0.5rem;
+  border-right: 1px solid var(--border-hairline);
+  border-bottom: 1px solid var(--border-hairline);
+  background-color: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color var(--transition-fast);
+}
+
+.calendar-day-cell:hover {
+  background-color: var(--bg-canvas);
+}
+
+.calendar-day-cell.is-outside-month {
+  background-color: var(--bg-canvas);
+  color: var(--text-muted);
+  opacity: 0.65;
+}
+
+.calendar-day-cell.is-today {
+  background-color: var(--primary-blue-subtle);
+}
+
+.calendar-day-cell.is-selected {
+  outline: 2px solid var(--primary-blue);
+  outline-offset: -2px;
+}
+
+.calendar-day-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.calendar-day-number {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+}
+
+.calendar-day-cell.is-today .calendar-day-number {
+  background-color: var(--primary-blue);
+  color: #ffffff;
+}
+
+.calendar-day-count {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.calendar-day-tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  min-width: 0;
+}
+
+.calendar-task-item {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.18rem 0.35rem;
+  border-radius: 4px;
+  background-color: var(--bg-subtle);
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border: 1px solid var(--border-hairline);
+}
+
+.calendar-task-item.priority-high {
+  color: var(--status-red);
+  border-color: rgba(220, 38, 38, 0.25);
+}
+
+.calendar-task-item.is-completed {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   17. Settings Workspace Cards (settings.html)
+   -------------------------------------------------------------------------- */
+.theme-option-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.85rem;
+}
+
+.theme-choice-card {
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-canvas);
+  padding: 1rem;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.theme-choice-card:hover {
+  border-color: var(--border-strong);
+}
+
+.theme-choice-card.active {
+  border-color: var(--primary-blue);
+  background-color: var(--primary-blue-subtle);
+}
+
+@media (max-width: 767.98px) {
+  .public-metrics-strip,
+  .theme-option-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .calendar-day-cell {
+    min-height: 76px;
+    padding: 0.35rem;
+  }
+
+  .calendar-task-item {
+    display: none;
+  }
+}
+
 
 

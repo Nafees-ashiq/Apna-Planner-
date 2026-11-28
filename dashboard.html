@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard — Apna Planner</title>
+    <meta name="description" content="Apna Planner Student Academic Dashboard with KPI counters, D3.js analytics, and Printable Semester Schedule Report." />
+    <link rel="icon" href="/favicon.ico" />
+
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- Bootstrap 5.3 CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
+
+    <!-- Bootstrap Icons CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <!-- Shared Application Stylesheet -->
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body data-page="dashboard">
+    <div class="app-layout">
+      <!-- Sidebar Overlay for Mobile -->
+      <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+      <!-- Left Navigation Sidebar -->
+      <aside id="appSidebar" class="app-sidebar" aria-label="Primary Sidebar Navigation">
+        <div class="sidebar-header">
+          <a href="index.html" class="brand-lockup" id="brandHomeLink">
+            <span class="brand-icon" aria-hidden="true">
+              <i class="bi bi-mortarboard-fill"></i>
+            </span>
+            <span class="brand-name">Apna Planner</span>
+          </a>
+          <button type="button" class="btn-icon d-lg-none" id="closeSidebarBtn" aria-label="Close navigation menu">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+
+        <div class="sidebar-body">
+          <div class="nav-section">
+            <p class="nav-section-title">Workspace</p>
+            <nav class="sidebar-nav" aria-label="Workspace Navigation">
+              <a href="dashboard.html" class="sidebar-link active" data-view="dashboard" id="navViewDashboard">
+                <span class="sidebar-link-main">
+                  <i class="bi bi-grid-1x2"></i>
+                  <span>Dashboard</span>
+                </span>
+                <span class="sidebar-count tabular-nums" id="navCountDashboard">0</span>
+              </a>
+              <a href="tasks.html" class="sidebar-link" data-view="all" id="navViewAll">
+                <span class="sidebar-link-main">
+                  <i class="bi bi-list-task"></i>
+                  <span>All Tasks</span>
+                </span>
+                <span class="sidebar-count tabular-nums" id="navCountAll">0</span>
+              </a>
+              <a href="today.html" class="sidebar-link" data-view="today" id="navViewToday">
+                <span class="sidebar-link-main">
+                  <i class="bi bi-calendar-check"></i>
+                  <span>Today's Tasks</span>
+                </span>
+                <span class="sidebar-count tabular-nums" id="navCountToday">0</span>
+              </a>
+              <a href="upcoming.html" class="sidebar-link" data-view="upcoming" id="navViewUpcoming">
+                <span class="sidebar-link-main">
+                  <i class="bi bi-calendar-event"></i>
+                  <span>Upcoming</span>
+                </span>
+                <span class="sidebar-count tabular-nums" id="navCountUpcoming">0</span>
+              </a>
+              <a href="calendar.html" class="sidebar-link" data-nav-page="calendar" id="navPageCalendar">
+                <span class="sidebar-link-main">
+                  <i class="bi bi-calendar3"></i>
+                  <span>Calendar</span>
+                </span>
+                <span class="sidebar-count tabular-nums" id="navCountCalendar">0</span>
+              </a>
+              <a href="completed.html" class="sidebar-link" data-view="completed" id="navViewCompleted">
+                <span class="sidebar-link-main">
+                  <i class="bi bi-check2-circle"></i>
+                  <span>Completed</span>
+                </span>
+                <span class="sidebar-count tabular-nums" id="navCountCompleted">0</span>
+              </a>
+              <button type="button" class="sidebar-link" data-nav-page="report" id="navPageReport">
+                <span class="sidebar-link-main">
+                  <i class="bi bi-file-earmark-pdf"></i>
+                  <span>Schedule Report / PDF</span>
+                </span>
+              </button>
+            </nav>
+          </div>
+
+          <div class="nav-section">
+            <p class="nav-section-title">Account &amp; Portal</p>
+            <nav class="sidebar-nav" aria-label="Account and Info Navigation">
+              <a href="profile.html" class="sidebar-link" data-nav-page="profile" id="navPageProfile">
+                <span class="sidebar-link-main">
+                  <i class="bi bi-person-badge"></i>
+                  <span>Profile</span>
+                </span>
+              </a>
+              <a href="settings.html" class="sidebar-link" data-nav-page="settings" id="navPageSettings">
+                <span class="sidebar-link-main">
+                  <i class="bi bi-sliders"></i>
+                  <span>Settings</span>
+                </span>
+              </a>
+              <a href="index.html" class="sidebar-link" id="navPageLanding">
+                <span class="sidebar-link-main">
+                  <i class="bi bi-house-door"></i>
+                  <span>Public Home</span>
+                </span>
+              </a>
+              <a href="features.html" class="sidebar-link" id="navPageFeatures">
+                <span class="sidebar-link-main">
+                  <i class="bi bi-stars"></i>
+                  <span>Features</span>
+                </span>
+              </a>
+              <a href="about.html" class="sidebar-link" id="navPageAbout">
+                <span class="sidebar-link-main">
+                  <i class="bi bi-info-circle"></i>
+                  <span>About</span>
+                </span>
+              </a>
+              <a href="support.html" class="sidebar-link" id="navPageSupport">
+                <span class="sidebar-link-main">
+                  <i class="bi bi-headset"></i>
+                  <span>Support</span>
+                </span>
+              </a>
+              <button type="button" class="sidebar-link text-danger" id="sidebarLogoutBtn">
+                <span class="sidebar-link-main">
+                  <i class="bi bi-box-arrow-right"></i>
+                  <span>Logout</span>
+                </span>
+              </button>
+            </nav>
+          </div>
+
+          <div class="nav-section" id="sidebarCategoriesSection">
+            <div class="d-flex align-items-center justify-content-between mb-2 px-2">
+              <p class="nav-section-title mb-0 px-0">Categories</p>
+              <button type="button" class="btn-text-reset d-none" id="clearSidebarCatBtn" aria-label="Show all categories">
+                Reset
+              </button>
+            </div>
+            <nav class="sidebar-nav" aria-label="Task Categories">
+              <button type="button" class="sidebar-link category-nav-btn" data-category="University">
+                <span class="sidebar-link-main">
+                  <i class="bi bi-building"></i>
+                  <span>University</span>
+                </span>
+                <span class="sidebar-count tabular-nums" id="catCountUniversity">0</span>
+              </button>
+              <button type="button" class="sidebar-link category-nav-btn" data-category="Assignments">
+                <span class="sidebar-link-main">
+                  <i class="bi bi-journal-text"></i>
+                  <span>Assignments</span>
+                </span>
+                <span class="sidebar-count tabular-nums" id="catCountAssignments">0</span>
+              </button>
+              <button type="button" class="sidebar-link category-nav-btn" data-category="Projects">
+                <span class="sidebar-link-main">
+                  <i class="bi bi-kanban"></i>
+                  <span>Projects</span>
+                </span>
+                <span class="sidebar-count tabular-nums" id="catCountProjects">0</span>
+              </button>
+              <button type="button" class="sidebar-link category-nav-btn" data-category="Exams">
+                <span class="sidebar-link-main">
+                  <i class="bi bi-pencil-square"></i>
+                  <span>Exams</span>
+                </span>
+                <span class="sidebar-count tabular-nums" id="catCountExams">0</span>
+              </button>
+              <button type="button" class="sidebar-link category-nav-btn" data-category="Personal">
+                <span class="sidebar-link-main">
+                  <i class="bi bi-person"></i>
+                  <span>Personal</span>
+                </span>
+                <span class="sidebar-count tabular-nums" id="catCountPersonal">0</span>
+              </button>
+            </nav>
+          </div>
+        </div>
+
+        <div class="sidebar-footer" id="sidebarFooterSection">
+          <div class="semester-progress-box">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="progress-label">Completion Rate</span>
+              <span class="progress-value tabular-nums" id="sidebarCompletionRate">0%</span>
+            </div>
+            <div class="progress custom-progress" role="progressbar" aria-label="Overall task completion progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="sidebarProgressBarWrapper">
+              <div class="progress-bar" id="sidebarProgressBar" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="sidebar-footer-actions">
+            <button type="button" class="btn-sidebar-util" id="sidebarOpenChatBtn">
+              <i class="bi bi-chat-dots text-primary"></i>
+              <span>Academic AI Assistant</span>
+            </button>
+            <button type="button" class="btn-sidebar-util" id="openGuideModalBtn" data-bs-toggle="modal" data-bs-target="#projectGuideModal">
+              <i class="bi bi-code-square"></i>
+              <span>Project &amp; Viva Guide</span>
+            </button>
+            <button type="button" class="btn-sidebar-util" id="resetSampleDataBtn" title="Restore sample university tasks">
+              <i class="bi bi-arrow-counterclockwise"></i>
+              <span>Reset Demo Tasks</span>
+            </button>
+            <div class="d-flex gap-1 pt-1">
+              <button type="button" class="btn-sidebar-util flex-fill justify-content-center" id="sidebarExportJsonBtn" title="Export tasks to JSON backup file">
+                <i class="bi bi-download"></i>
+                <span>Export JSON</span>
+              </button>
+              <button type="button" class="btn-sidebar-util flex-fill justify-content-center" id="sidebarImportJsonBtn" title="Import tasks from JSON backup file">
+                <i class="bi bi-upload"></i>
+                <span>Import JSON</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Workspace Column -->
+      <div class="app-main">
+        <!-- Top Header Bar -->
+        <header class="app-header">
+          <div class="header-left">
+            <button type="button" class="btn-icon d-lg-none" id="openSidebarBtn" aria-label="Open navigation menu">
+              <i class="bi bi-list"></i>
+            </button>
+            <div class="header-breadcrumb">
+              <span class="breadcrumb-root" id="headerSubLabel">BS Software Engineering</span>
+              <span class="breadcrumb-sep" aria-hidden="true">/</span>
+              <h1 class="current-view-title" id="currentViewTitle">Dashboard</h1>
+            </div>
+          </div>
+
+          <nav class="header-top-nav d-none d-xl-flex" aria-label="Top Workspace Navigation">
+            <a href="dashboard.html" class="top-nav-link active" id="topNavDashboard">Dashboard</a>
+            <a href="tasks.html" class="top-nav-link" id="topNavAllTasks">All Tasks</a>
+            <a href="today.html" class="top-nav-link">Today</a>
+            <a href="upcoming.html" class="top-nav-link">Upcoming</a>
+            <a href="calendar.html" class="top-nav-link">Calendar</a>
+            <a href="completed.html" class="top-nav-link">Completed</a>
+            <a href="profile.html" class="top-nav-link" id="topNavProfile">Profile</a>
+            <a href="settings.html" class="top-nav-link">Settings</a>
+            <button type="button" class="top-nav-link text-danger" id="topNavLogout">Logout</button>
+          </nav>
+
+          <div class="header-right">
+            <div class="theme-switcher-group" id="headerThemeSwitcher" role="group" aria-label="Workspace Theme Switcher">
+              <button type="button" class="theme-switch-btn active" data-theme-option="default" id="themeBtnDefault" title="Default Theme" aria-pressed="true">
+                <i class="bi bi-palette"></i>
+                <span>Default</span>
+              </button>
+              <button type="button" class="theme-switch-btn" data-theme-option="light" id="themeBtnLight" title="Light Theme" aria-pressed="false">
+                <i class="bi bi-sun"></i>
+                <span>Light</span>
+              </button>
+              <button type="button" class="theme-switch-btn" data-theme-option="dark" id="themeBtnDark" title="Dark Theme" aria-pressed="false">
+                <i class="bi bi-moon-stars"></i>
+                <span>Dark</span>
+              </button>
+            </div>
+            <span class="current-date-label d-none d-xxl-inline-block tabular-nums" id="currentDateDisplay"></span>
+            <button type="button" class="btn btn-primary btn-add-task" id="openAddTaskModalBtn">
+              <i class="bi bi-plus-lg"></i>
+              <span>Add Task</span>
+            </button>
+          </div>
+        </header>
+
+        <main class="app-content">
+          <!-- DASHBOARD WORKSPACE VIEW -->
+          <div id="pageWorkspace" class="content-container page-view">
+            <!-- Statistics Summary Strip -->
+            <section class="stats-section" aria-label="Task Statistics">
+              <div class="stats-grid">
+                <article class="stat-card" id="statCardTotal">
+                  <div class="stat-header">
+                    <span class="stat-label">Total Tasks</span>
+                    <span class="stat-icon stat-icon-blue" aria-hidden="true">
+                      <i class="bi bi-layers"></i>
+                    </span>
+                  </div>
+                  <div class="stat-value tabular-nums" id="statTotalCount">0</div>
+                  <p class="stat-caption" id="statTotalCaption">All scheduled academic tasks</p>
+                </article>
+
+                <article class="stat-card" id="statCardCompleted">
+                  <div class="stat-header">
+                    <span class="stat-label">Completed</span>
+                    <span class="stat-icon stat-icon-green" aria-hidden="true">
+                      <i class="bi bi-check2-all"></i>
+                    </span>
+                  </div>
+                  <div class="stat-value tabular-nums" id="statCompletedCount">0</div>
+                  <p class="stat-caption" id="statCompletedCaption">Finished &amp; submitted</p>
+                </article>
+
+                <article class="stat-card" id="statCardPending">
+                  <div class="stat-header">
+                    <span class="stat-label">Pending</span>
+                    <span class="stat-icon stat-icon-amber" aria-hidden="true">
+                      <i class="bi bi-hourglass-split"></i>
+                    </span>
+                  </div>
+                  <div class="stat-value tabular-nums" id="statPendingCount">0</div>
+                  <p class="stat-caption" id="statPendingCaption">Active work in progress</p>
+                </article>
+
+                <article class="stat-card" id="statCardOverdue">
+                  <div class="stat-header">
+                    <span class="stat-label">Overdue</span>
+                    <span class="stat-icon stat-icon-red" aria-hidden="true">
+                      <i class="bi bi-exclamation-triangle"></i>
+                    </span>
+                  </div>
+                  <div class="stat-value tabular-nums" id="statOverdueCount">0</div>
+                  <p class="stat-caption" id="statOverdueCaption">Past due deadline</p>
+                </article>
+              </div>
+
+              <!-- D3.js Interactive Task Distribution Visualizations -->
+              <div class="d3-charts-grid mt-3" id="dashboardD3ChartsRow">
+                <article class="surface-card d3-chart-card" aria-label="Task Distribution by Priority Chart">
+                  <div class="surface-card-header mb-2">
+                    <div>
+                      <h2 class="surface-title">Tasks by Priority (D3.js)</h2>
+                      <p class="surface-subtitle">Proportional breakdown across High, Medium, and Low priority levels</p>
+                    </div>
+                  </div>
+                  <div class="d3-priority-layout">
+                    <div id="d3PriorityChartContainer" class="d3-donut-container" data-testid="d3-priority-chart"></div>
+                    <div id="d3PriorityLegendContainer" class="d3-legend-list"></div>
+                  </div>
+                </article>
+
+                <article class="surface-card d3-chart-card" aria-label="Task Distribution by Category Chart">
+                  <div class="surface-card-header mb-2">
+                    <div>
+                      <h2 class="surface-title">Tasks by Category (D3.js)</h2>
+                      <p class="surface-subtitle">Completed vs. pending tasks across university categories</p>
+                    </div>
+                    <div class="d3-inline-legend small text-secondary">
+                      <span class="d3-legend-swatch swatch-completed"></span><span>Completed</span>
+                      <span class="meta-sep">·</span>
+                      <span class="d3-legend-swatch swatch-pending"></span><span>Pending</span>
+                    </div>
+                  </div>
+                  <div id="d3CategoryChartContainer" class="d3-bar-container" data-testid="d3-category-chart"></div>
+                </article>
+              </div>
+            </section>
+
+            <!-- Dashboard Overview Insights -->
+            <section id="dashboardInsightsSection" class="insights-section" aria-label="Academic Workload Breakdown">
+              <div class="insights-grid">
+                <div class="surface-card">
+                  <div class="surface-card-header">
+                    <div>
+                      <h2 class="surface-title">Category Workload</h2>
+                      <p class="surface-subtitle">Pending vs completed tasks across university areas</p>
+                    </div>
+                  </div>
+                  <div class="category-breakdown-list" id="categoryBreakdownList"></div>
+                </div>
+
+                <div class="surface-card">
+                  <div class="surface-card-header">
+                    <div>
+                      <h2 class="surface-title">Urgent Deadlines &amp; Priority</h2>
+                      <p class="surface-subtitle">Immediate attention items due soon or overdue</p>
+                    </div>
+                  </div>
+                  <div class="urgent-focus-list" id="urgentFocusList"></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Search, Filter, and Sort Control Bar -->
+            <section class="controls-section" aria-label="Search, Filter, and Sort Controls">
+              <div class="surface-card controls-card">
+                <div class="row g-3 align-items-center">
+                  <div class="col-12 col-lg-4">
+                    <label for="searchTaskInput" class="visually-hidden">Search tasks by title or description</label>
+                    <div class="search-input-group">
+                      <i class="bi bi-search search-icon" aria-hidden="true"></i>
+                      <input
+                        type="search"
+                        id="searchTaskInput"
+                        class="form-control custom-input search-control"
+                        placeholder="Search tasks, courses, or topics..."
+                        autocomplete="off"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="col-6 col-sm-4 col-lg-3">
+                    <label for="filterCategorySelect" class="visually-hidden">Filter by Category</label>
+                    <select id="filterCategorySelect" class="form-select custom-select" aria-label="Filter by Category">
+                      <option value="All">All Categories</option>
+                      <option value="University">University</option>
+                      <option value="Assignments">Assignments</option>
+                      <option value="Projects">Projects</option>
+                      <option value="Exams">Exams</option>
+                      <option value="Personal">Personal</option>
+                    </select>
+                  </div>
+
+                  <div class="col-6 col-sm-4 col-lg-2">
+                    <label for="filterPrioritySelect" class="visually-hidden">Filter by Priority</label>
+                    <select id="filterPrioritySelect" class="form-select custom-select" aria-label="Filter by Priority">
+                      <option value="All">All Priorities</option>
+                      <option value="High">High Priority</option>
+                      <option value="Medium">Medium Priority</option>
+                      <option value="Low">Low Priority</option>
+                    </select>
+                  </div>
+
+                  <div class="col-12 col-sm-4 col-lg-3">
+                    <label for="sortTasksSelect" class="visually-hidden">Sort Tasks</label>
+                    <select id="sortTasksSelect" class="form-select custom-select" aria-label="Sort Tasks">
+                      <option value="dueDateAsc">Sort: Due Date (Earliest)</option>
+                      <option value="dueDateDesc">Sort: Due Date (Latest)</option>
+                      <option value="priorityDesc">Sort: Priority (High to Low)</option>
+                      <option value="priorityAsc">Sort: Priority (Low to High)</option>
+                      <option value="titleAsc">Sort: Title (A - Z)</option>
+                      <option value="newest">Sort: Recently Added</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="active-filters-bar d-none" id="activeFiltersBar">
+                  <span class="active-filters-text" id="activeFiltersText">Showing filtered results</span>
+                  <button type="button" class="btn-clear-filters" id="clearAllFiltersBtn">
+                    <i class="bi bi-x-circle"></i>
+                    <span>Clear filters</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Tasks List Section -->
+            <section class="tasks-section" aria-label="Tasks List">
+              <div class="tasks-section-header">
+                <div class="d-flex align-items-baseline gap-2">
+                  <h2 class="section-heading" id="taskListHeading">All Academic &amp; Personal Tasks</h2>
+                  <span class="task-result-count tabular-nums" id="taskResultCount">0 tasks</span>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                  <button type="button" class="btn-backup-action" data-nav-page="report" id="openReportViewBtn" title="Open printable semester schedule and PDF report view">
+                    <i class="bi bi-file-earmark-pdf"></i>
+                    <span>Schedule Report / PDF</span>
+                  </button>
+                  <button type="button" class="btn-backup-action" id="exportTasksJsonBtn" title="Download offline JSON backup of all tasks">
+                    <i class="bi bi-download"></i>
+                    <span>Export JSON</span>
+                  </button>
+                  <button type="button" class="btn-backup-action" id="importTasksJsonBtn" title="Restore tasks from a JSON backup file">
+                    <i class="bi bi-upload"></i>
+                    <span>Import JSON</span>
+                  </button>
+                  <input type="file" id="importTasksFileInput" class="d-none" accept=".json,application/json" aria-label="Upload tasks JSON backup file" />
+                  <button type="button" class="btn-text-action d-none" id="clearCompletedBtn">
+                    <i class="bi bi-trash3"></i>
+                    <span>Clear Completed</span>
+                  </button>
+                </div>
+              </div>
+
+              <div id="tasksContainer" class="tasks-grid" role="list"></div>
+
+              <div id="emptyStateContainer" class="empty-state surface-card d-none">
+                <div class="empty-state-icon" aria-hidden="true">
+                  <i class="bi bi-clipboard2-check"></i>
+                </div>
+                <h3 class="empty-state-title" id="emptyStateTitle">No tasks found</h3>
+                <p class="empty-state-desc" id="emptyStateDesc">
+                  You don't have any tasks matching the current view or filter criteria.
+                </p>
+                <div class="empty-state-actions">
+                  <button type="button" class="btn btn-primary" id="emptyStateAddBtn">
+                    <i class="bi bi-plus-lg"></i>
+                    <span>Create New Task</span>
+                  </button>
+                  <button type="button" class="btn btn-outline-secondary d-none" id="emptyStateResetFilterBtn">
+                    <span>Reset Filters</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- PRINTABLE SEMESTER SCHEDULE / PDF REPORT VIEW -->
+          <div id="pageReport" class="content-container page-view d-none">
+            <section class="surface-card report-toolbar-card no-print" aria-label="Report Controls">
+              <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+                <div>
+                  <p class="section-kicker mb-1">Academic Progress &amp; Deliverable Sheet</p>
+                  <h2 class="surface-title fs-5">Printable Semester Schedule &amp; PDF Report</h2>
+                  <p class="surface-subtitle mb-0">
+                    Generate a formatted academic schedule for your project supervisor, viva evaluation, or personal study binder.
+                  </p>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                  <label for="reportFilterScopeSelect" class="visually-hidden">Filter Report Scope</label>
+                  <select id="reportFilterScopeSelect" class="form-select form-select-sm custom-select report-scope-select" aria-label="Filter Report Scope">
+                    <option value="all" selected>Scope: All Semester Tasks</option>
+                    <option value="pending">Scope: Pending &amp; Overdue Only</option>
+                    <option value="high">Scope: High Priority Deadlines</option>
+                    <option value="completed">Scope: Completed Deliverables</option>
+                  </select>
+
+                  <button type="button" class="btn btn-primary btn-sm px-3 fw-semibold" id="printScheduleReportBtn">
+                    <i class="bi bi-printer me-1"></i>
+                    <span>Print / Save as PDF</span>
+                  </button>
+
+                  <button type="button" class="btn btn-outline-primary btn-sm px-3 fw-semibold" id="downloadHtmlReportBtn">
+                    <i class="bi bi-file-earmark-arrow-down me-1"></i>
+                    <span>Download Report</span>
+                  </button>
+
+                  <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-view="dashboard" id="backToDashboardFromReportBtn">
+                    <i class="bi bi-arrow-left me-1"></i>
+                    <span>Back to Dashboard</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <article id="printableReportSheet" class="surface-card report-sheet" aria-label="Printable Semester Schedule Document">
+              <header class="report-doc-header">
+                <div class="report-doc-brand">
+                  <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="brand-icon" aria-hidden="true">
+                      <i class="bi bi-mortarboard-fill"></i>
+                    </span>
+                    <div>
+                      <h2 class="report-doc-title mb-0">Apna Planner — Official Semester Schedule Report</h2>
+                      <p class="report-doc-uni mb-0" id="reportUniversityHeader">COMSATS University Islamabad</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="report-doc-meta tabular-nums">
+                  <div><strong>Generated:</strong> <span id="reportGeneratedDate">2026-11-28</span></div>
+                  <div><strong>Report Scope:</strong> <span id="reportScopeLabel">All Semester Tasks</span></div>
+                </div>
+              </header>
+
+              <section class="report-student-grid" aria-label="Student Information">
+                <div class="report-student-cell">
+                  <span class="report-meta-label">Student Name</span>
+                  <strong class="report-meta-value" id="reportStudentName">Ayesha Khan</strong>
+                </div>
+                <div class="report-student-cell">
+                  <span class="report-meta-label">Roll / Registration No.</span>
+                  <strong class="report-meta-value tabular-nums" id="reportStudentRoll">FA23-BSE-042</strong>
+                </div>
+                <div class="report-student-cell">
+                  <span class="report-meta-label">Degree / Department</span>
+                  <strong class="report-meta-value" id="reportStudentDept">BS Software Engineering</strong>
+                </div>
+                <div class="report-student-cell">
+                  <span class="report-meta-label">Current Semester</span>
+                  <strong class="report-meta-value" id="reportStudentSem">6th Semester</strong>
+                </div>
+              </section>
+
+              <section class="report-kpi-row" aria-label="Report Summary Metrics">
+                <div class="report-kpi-box">
+                  <span class="report-kpi-label">Total Tasks</span>
+                  <strong class="report-kpi-value tabular-nums" id="reportStatTotal">0</strong>
+                </div>
+                <div class="report-kpi-box">
+                  <span class="report-kpi-label">Completed</span>
+                  <strong class="report-kpi-value tabular-nums text-success" id="reportStatCompleted">0</strong>
+                </div>
+                <div class="report-kpi-box">
+                  <span class="report-kpi-label">Pending</span>
+                  <strong class="report-kpi-value tabular-nums text-warning" id="reportStatPending">0</strong>
+                </div>
+                <div class="report-kpi-box">
+                  <span class="report-kpi-label">Overdue</span>
+                  <strong class="report-kpi-value tabular-nums text-danger" id="reportStatOverdue">0</strong>
+                </div>
+                <div class="report-kpi-box">
+                  <span class="report-kpi-label">Completion Rate</span>
+                  <strong class="report-kpi-value tabular-nums text-primary" id="reportStatRate">0%</strong>
+                </div>
+              </section>
+
+              <section class="report-section-block" aria-label="Category Breakdown Table">
+                <h3 class="report-section-title">1. Academic Category Workload Summary</h3>
+                <div class="table-responsive">
+                  <table class="table table-sm report-table mb-0">
+                    <thead>
+                      <tr>
+                        <th scope="col">Academic Category</th>
+                        <th scope="col" class="text-center">Total Tasks</th>
+                        <th scope="col" class="text-center">Completed</th>
+                        <th scope="col" class="text-center">Pending</th>
+                        <th scope="col" class="text-end">Completion Rate</th>
+                      </tr>
+                    </thead>
+                    <tbody id="reportCategoryTableBody" class="tabular-nums"></tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section class="report-section-block" aria-label="Chronological Semester Schedule">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <h3 class="report-section-title mb-0">2. Chronological Semester Task &amp; Deadline Schedule</h3>
+                </div>
+                <div class="table-responsive">
+                  <table class="table report-table mb-0">
+                    <thead>
+                      <tr>
+                        <th scope="col" style="width: 46px">#</th>
+                        <th scope="col">Task Title &amp; Deliverable Notes</th>
+                        <th scope="col" style="width: 130px">Category</th>
+                        <th scope="col" style="width: 110px">Priority</th>
+                        <th scope="col" style="width: 125px">Due Date</th>
+                        <th scope="col" class="text-end" style="width: 120px">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="reportScheduleTableBody"></tbody>
+                  </table>
+                </div>
+              </section>
+
+              <footer class="report-signoff-footer">
+                <div class="report-signoff-col">
+                  <div class="report-signature-line"></div>
+                  <span class="small text-secondary">Student Signature</span>
+                </div>
+                <div class="report-signoff-col">
+                  <div class="report-signature-line"></div>
+                  <span class="small text-secondary">FYP / Course Supervisor Signature &amp; Remarks</span>
+                </div>
+              </footer>
+            </article>
+          </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+          <div class="content-container d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2">
+            <div class="small text-secondary">
+              <strong class="text-dark">Apna Planner</strong> · University Student Task Management · BS Software Engineering Project
+            </div>
+            <div class="d-flex align-items-center gap-3 small">
+              <a href="index.html" class="btn-footer-link text-decoration-none">Home</a>
+              <a href="dashboard.html" class="btn-footer-link text-decoration-none">Dashboard</a>
+              <a href="tasks.html" class="btn-footer-link text-decoration-none">Tasks</a>
+              <a href="calendar.html" class="btn-footer-link text-decoration-none">Calendar</a>
+              <a href="support.html" class="btn-footer-link text-decoration-none">Support</a>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Add / Edit Task Modal -->
+    <div class="modal fade" id="taskFormModal" tabindex="-1" aria-labelledby="taskFormModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content custom-modal">
+          <div class="modal-header">
+            <h2 class="modal-title fs-5" id="taskFormModalLabel">Add New Task</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <form id="taskForm" novalidate>
+            <div class="modal-body">
+              <input type="hidden" id="taskIdInput" value="" />
+              <div class="mb-3">
+                <label for="taskTitleInput" class="form-label">Task Title <span class="text-danger">*</span></label>
+                <input type="text" class="form-control custom-input" id="taskTitleInput" placeholder="e.g., Complete Software Engineering SRS Document" maxlength="120" required />
+                <div class="invalid-feedback" id="titleErrorFeedback">Please enter a valid task title (at least 3 characters).</div>
+              </div>
+              <div class="mb-3">
+                <label for="taskDescInput" class="form-label">Description &amp; Notes</label>
+                <textarea class="form-control custom-input" id="taskDescInput" rows="3" placeholder="Add lecture references, deliverables, or submission portal instructions..." maxlength="500"></textarea>
+              </div>
+              <div class="row g-3 mb-3">
+                <div class="col-12 col-sm-6">
+                  <label for="taskCategoryInput" class="form-label">Category <span class="text-danger">*</span></label>
+                  <select class="form-select custom-select" id="taskCategoryInput" required>
+                    <option value="University">University</option>
+                    <option value="Assignments">Assignments</option>
+                    <option value="Projects">Projects</option>
+                    <option value="Exams">Exams</option>
+                    <option value="Personal">Personal</option>
+                  </select>
+                </div>
+                <div class="col-12 col-sm-6">
+                  <label for="taskPriorityInput" class="form-label">Priority <span class="text-danger">*</span></label>
+                  <select class="form-select custom-select" id="taskPriorityInput" required>
+                    <option value="High">High</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="Low">Low</option>
+                  </select>
+                </div>
+              </div>
+              <div class="mb-2">
+                <label for="taskDueDateInput" class="form-label">Due Date <span class="text-danger">*</span></label>
+                <input type="date" class="form-control custom-input tabular-nums" id="taskDueDateInput" required />
+                <div class="invalid-feedback" id="dateErrorFeedback">Please select a valid due date for this task.</div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" class="btn btn-primary" id="saveTaskSubmitBtn">
+                <i class="bi bi-check2"></i>
+                <span id="saveTaskBtnText">Save Task</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteConfirmModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content custom-modal">
+          <div class="modal-header border-0 pb-0">
+            <h2 class="modal-title fs-6 fw-semibold text-danger" id="deleteConfirmModalLabel">
+              <i class="bi bi-exclamation-octagon me-1"></i> Confirm Delete
+            </h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body pt-2">
+            <p class="mb-0 text-secondary small" id="deleteModalMessage">Are you sure you want to delete this task?</p>
+          </div>
+          <div class="modal-footer border-0 pt-0">
+            <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-danger btn-sm" id="confirmDeleteTaskBtn">Delete Task</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Project & Viva Guide Modal -->
+    <div class="modal fade" id="projectGuideModal" tabindex="-1" aria-labelledby="projectGuideModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <div class="modal-content custom-modal">
+          <div class="modal-header">
+            <h2 class="modal-title fs-5" id="projectGuideModalLabel">
+              <i class="bi bi-mortarboard me-2 text-primary"></i>Apna Planner — BS Software Engineering Viva &amp; Setup Guide
+            </h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body guide-modal-body">
+            <div class="mb-3">
+              <h3 class="h6 fw-bold text-dark">1. Multi-Page Project Architecture</h3>
+              <p class="small text-secondary mb-2">
+                Apna Planner is structured as a 14-page application with separate HTML files for public visitors and authenticated students:
+              </p>
+              <ul class="small text-secondary mb-0">
+                <li><strong>Public Pages:</strong> <code>index.html</code>, <code>features.html</code>, <code>about.html</code>, <code>support.html</code>, <code>login.html</code>, <code>signup.html</code>.</li>
+                <li><strong>Authenticated Pages:</strong> <code>dashboard.html</code>, <code>tasks.html</code>, <code>today.html</code>, <code>upcoming.html</code>, <code>calendar.html</code>, <code>completed.html</code>, <code>profile.html</code>, <code>settings.html</code>.</li>
+              </ul>
+            </div>
+            <div>
+              <h3 class="h6 fw-bold text-dark">2. Key Viva Highlights</h3>
+              <p class="small text-secondary mb-0">
+                Each student account stores tasks in browser Local Storage under <code>apna_planner_tasks_v1_&lt;userId&gt;</code>, while route guards prevent unauthenticated access to any protected HTML page.
+              </p>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Got It</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gemini Multi-Turn Academic Chatbot Drawer & Floating Launcher -->
+    <button type="button" class="gemini-chat-fab" id="geminiChatToggleBtn" aria-label="Open Gemini Academic Assistant" aria-expanded="false" aria-controls="geminiChatPanel">
+      <i class="bi bi-stars"></i>
+      <span>Academic AI</span>
+    </button>
+
+    <aside id="geminiChatPanel" class="gemini-chat-drawer d-none" aria-label="Gemini Academic Assistant Chat">
+      <div class="gemini-chat-header">
+        <div class="d-flex align-items-center gap-2">
+          <span class="gemini-chat-avatar" aria-hidden="true">
+            <i class="bi bi-stars"></i>
+          </span>
+          <div>
+            <h2 class="gemini-chat-title" id="geminiChatTitle">Gemini Academic Assistant</h2>
+            <p class="gemini-chat-subtitle mb-0" id="geminiActiveModelBadge">Semester Study Coach · gemini-4-hydrogen</p>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-1">
+          <button type="button" class="btn-task-action" id="geminiClearChatBtn" aria-label="Clear chat history" title="Clear Conversation History">
+            <i class="bi bi-arrow-counterclockwise"></i>
+          </button>
+          <button type="button" class="btn-task-action" id="geminiChatCloseBtn" aria-label="Close Gemini Academic Assistant" title="Close Assistant">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="gemini-role-bar">
+        <label for="geminiRoleSelect" class="gemini-role-label">Assistant Role:</label>
+        <select id="geminiRoleSelect" class="form-select form-select-sm custom-select" aria-label="Select Chatbot Role">
+          <option value="study_planner" selected>Semester Study Coach (gemini-4-hydrogen)</option>
+          <option value="viva_mentor">SE Viva &amp; Exam Mentor (gemini-4-hydrogen)</option>
+          <option value="quick_triage">Fast Deadline Triage (gemini-3.1-flash-lite)</option>
+        </select>
+        <p class="gemini-role-desc mb-0" id="geminiRoleDescription">
+          Helps organize university coursework, prioritize high-priority and overdue tasks, and build study schedules.
+        </p>
+      </div>
+
+      <div id="geminiChatMessages" class="gemini-chat-messages" role="log" aria-live="polite" aria-label="Conversation history"></div>
+
+      <div class="gemini-quick-prompts" aria-label="Suggested academic prompts">
+        <button type="button" class="gemini-prompt-btn" data-chat-prompt="Prioritize my high-priority and overdue tasks for today.">
+          Prioritize my urgent tasks
+        </button>
+        <button type="button" class="gemini-prompt-btn" data-chat-prompt="Give me 3 BS Software Engineering viva questions about this project.">
+          Practice SE viva questions
+        </button>
+        <button type="button" class="gemini-prompt-btn" data-chat-prompt="Create a 2-hour focused study block for my upcoming exams.">
+          2-hour exam study plan
+        </button>
+      </div>
+
+      <form id="geminiChatForm" class="gemini-chat-footer" novalidate>
+        <label for="geminiChatInput" class="visually-hidden">Ask Gemini Academic Assistant</label>
+        <input type="text" id="geminiChatInput" class="form-control custom-input" placeholder="Ask about your tasks, deadlines, or SE viva..." maxlength="2000" autocomplete="off" required />
+        <button type="submit" class="btn btn-primary gemini-send-btn" id="geminiChatSendBtn" aria-label="Send chat message">
+          <i class="bi bi-send-fill"></i>
+          <span>Send</span>
+        </button>
+      </form>
+    </aside>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>

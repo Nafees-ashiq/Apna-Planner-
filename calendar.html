@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Semester Calendar — Apna Planner</title>
+    <meta name="description" content="Interactive monthly semester calendar and daily academic deadline schedule in Apna Planner." />
+    <link rel="icon" href="/favicon.ico" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body data-page="calendar">
+    <div class="app-layout">
+      <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+      <!-- Left Navigation Sidebar -->
+      <aside id="appSidebar" class="app-sidebar" aria-label="Primary Sidebar Navigation">
+        <div class="sidebar-header">
+          <a href="index.html" class="brand-lockup" id="brandHomeLink">
+            <span class="brand-icon" aria-hidden="true"><i class="bi bi-mortarboard-fill"></i></span>
+            <span class="brand-name">Apna Planner</span>
+          </a>
+          <button type="button" class="btn-icon d-lg-none" id="closeSidebarBtn" aria-label="Close navigation menu">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+
+        <div class="sidebar-body">
+          <div class="nav-section">
+            <p class="nav-section-title">Workspace</p>
+            <nav class="sidebar-nav" aria-label="Workspace Navigation">
+              <a href="dashboard.html" class="sidebar-link" data-view="dashboard" id="navViewDashboard">
+                <span class="sidebar-link-main"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></span>
+                <span class="sidebar-count tabular-nums" id="navCountDashboard">0</span>
+              </a>
+              <a href="tasks.html" class="sidebar-link" data-view="all" id="navViewAll">
+                <span class="sidebar-link-main"><i class="bi bi-list-task"></i><span>All Tasks</span></span>
+                <span class="sidebar-count tabular-nums" id="navCountAll">0</span>
+              </a>
+              <a href="today.html" class="sidebar-link" data-view="today" id="navViewToday">
+                <span class="sidebar-link-main"><i class="bi bi-calendar-check"></i><span>Today's Tasks</span></span>
+                <span class="sidebar-count tabular-nums" id="navCountToday">0</span>
+              </a>
+              <a href="upcoming.html" class="sidebar-link" data-view="upcoming" id="navViewUpcoming">
+                <span class="sidebar-link-main"><i class="bi bi-calendar-event"></i><span>Upcoming</span></span>
+                <span class="sidebar-count tabular-nums" id="navCountUpcoming">0</span>
+              </a>
+              <a href="calendar.html" class="sidebar-link active" data-nav-page="calendar" id="navPageCalendar">
+                <span class="sidebar-link-main"><i class="bi bi-calendar3"></i><span>Calendar</span></span>
+                <span class="sidebar-count tabular-nums" id="navCountCalendar">0</span>
+              </a>
+              <a href="completed.html" class="sidebar-link" data-view="completed" id="navViewCompleted">
+                <span class="sidebar-link-main"><i class="bi bi-check2-circle"></i><span>Completed</span></span>
+                <span class="sidebar-count tabular-nums" id="navCountCompleted">0</span>
+              </a>
+            </nav>
+          </div>
+
+          <div class="nav-section">
+            <p class="nav-section-title">Account &amp; Portal</p>
+            <nav class="sidebar-nav" aria-label="Account and Info Navigation">
+              <a href="profile.html" class="sidebar-link" data-nav-page="profile">
+                <span class="sidebar-link-main"><i class="bi bi-person-badge"></i><span>Profile</span></span>
+              </a>
+              <a href="settings.html" class="sidebar-link" data-nav-page="settings">
+                <span class="sidebar-link-main"><i class="bi bi-sliders"></i><span>Settings</span></span>
+              </a>
+              <a href="index.html" class="sidebar-link">
+                <span class="sidebar-link-main"><i class="bi bi-house-door"></i><span>Public Home</span></span>
+              </a>
+              <a href="support.html" class="sidebar-link">
+                <span class="sidebar-link-main"><i class="bi bi-headset"></i><span>Support</span></span>
+              </a>
+              <button type="button" class="sidebar-link text-danger" id="sidebarLogoutBtn">
+                <span class="sidebar-link-main"><i class="bi bi-box-arrow-right"></i><span>Logout</span></span>
+              </button>
+            </nav>
+          </div>
+        </div>
+
+        <div class="sidebar-footer" id="sidebarFooterSection">
+          <div class="semester-progress-box">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="progress-label">Completion Rate</span>
+              <span class="progress-value tabular-nums" id="sidebarCompletionRate">0%</span>
+            </div>
+            <div class="progress custom-progress" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="sidebarProgressBarWrapper">
+              <div class="progress-bar" id="sidebarProgressBar" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Workspace Column -->
+      <div class="app-main">
+        <header class="app-header">
+          <div class="header-left">
+            <button type="button" class="btn-icon d-lg-none" id="openSidebarBtn" aria-label="Open navigation menu">
+              <i class="bi bi-list"></i>
+            </button>
+            <div class="header-breadcrumb">
+              <span class="breadcrumb-root" id="headerSubLabel">BS Software Engineering</span>
+              <span class="breadcrumb-sep" aria-hidden="true">/</span>
+              <h1 class="current-view-title" id="currentViewTitle">Semester Calendar</h1>
+            </div>
+          </div>
+
+          <nav class="header-top-nav d-none d-xl-flex" aria-label="Top Workspace Navigation">
+            <a href="dashboard.html" class="top-nav-link">Dashboard</a>
+            <a href="tasks.html" class="top-nav-link">All Tasks</a>
+            <a href="today.html" class="top-nav-link">Today</a>
+            <a href="upcoming.html" class="top-nav-link">Upcoming</a>
+            <a href="calendar.html" class="top-nav-link active">Calendar</a>
+            <a href="completed.html" class="top-nav-link">Completed</a>
+            <a href="profile.html" class="top-nav-link">Profile</a>
+            <a href="settings.html" class="top-nav-link">Settings</a>
+            <button type="button" class="top-nav-link text-danger" id="topNavLogout">Logout</button>
+          </nav>
+
+          <div class="header-right">
+            <div class="theme-switcher-group" id="headerThemeSwitcher" role="group" aria-label="Workspace Theme Switcher">
+              <button type="button" class="theme-switch-btn active" data-theme-option="default" title="Default Theme" aria-pressed="true"><i class="bi bi-palette"></i><span>Default</span></button>
+              <button type="button" class="theme-switch-btn" data-theme-option="light" title="Light Theme" aria-pressed="false"><i class="bi bi-sun"></i><span>Light</span></button>
+              <button type="button" class="theme-switch-btn" data-theme-option="dark" title="Dark Theme" aria-pressed="false"><i class="bi bi-moon-stars"></i><span>Dark</span></button>
+            </div>
+            <span class="current-date-label d-none d-xxl-inline-block tabular-nums" id="currentDateDisplay"></span>
+            <button type="button" class="btn btn-primary btn-add-task" id="openAddTaskModalBtn">
+              <i class="bi bi-plus-lg"></i>
+              <span>Add Task</span>
+            </button>
+          </div>
+        </header>
+
+        <main class="app-content">
+          <div id="pageCalendar" class="content-container page-view">
+            <!-- Monthly KPI Summary Strip -->
+            <section class="stats-section" aria-label="Monthly Calendar Statistics">
+              <div class="stats-grid">
+                <article class="stat-card">
+                  <div class="stat-header">
+                    <span class="stat-label">Tasks This Month</span>
+                    <span class="stat-icon stat-icon-blue"><i class="bi bi-calendar3"></i></span>
+                  </div>
+                  <div class="stat-value tabular-nums" id="calStatMonthTotal">0</div>
+                  <p class="stat-caption">Scheduled in selected month</p>
+                </article>
+                <article class="stat-card">
+                  <div class="stat-header">
+                    <span class="stat-label">Completed in Month</span>
+                    <span class="stat-icon stat-icon-green"><i class="bi bi-check2-all"></i></span>
+                  </div>
+                  <div class="stat-value tabular-nums" id="calStatMonthCompleted">0</div>
+                  <p class="stat-caption">Finished deliverables</p>
+                </article>
+                <article class="stat-card">
+                  <div class="stat-header">
+                    <span class="stat-label">Pending in Month</span>
+                    <span class="stat-icon stat-icon-amber"><i class="bi bi-hourglass-split"></i></span>
+                  </div>
+                  <div class="stat-value tabular-nums" id="calStatMonthPending">0</div>
+                  <p class="stat-caption">Remaining in selected month</p>
+                </article>
+                <article class="stat-card">
+                  <div class="stat-header">
+                    <span class="stat-label">High Priority</span>
+                    <span class="stat-icon stat-icon-red"><i class="bi bi-flag"></i></span>
+                  </div>
+                  <div class="stat-value tabular-nums" id="calStatMonthHigh">0</div>
+                  <p class="stat-caption">Critical pending deadlines</p>
+                </article>
+              </div>
+            </section>
+
+            <!-- Monthly Academic Calendar Grid Card -->
+            <section class="surface-card" aria-label="Monthly Semester Calendar">
+              <div class="calendar-toolbar">
+                <div>
+                  <p class="section-kicker mb-1">Academic Schedule Grid</p>
+                  <h2 class="surface-title">Monthly Coursework &amp; Exam Calendar</h2>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                  <button type="button" class="btn btn-outline-secondary btn-sm px-2" id="calendarPrevMonthBtn" aria-label="Previous Month">
+                    <i class="bi bi-chevron-left"></i>
+                  </button>
+                  <h3 class="calendar-month-title tabular-nums" id="calendarMonthTitle">November 2026</h3>
+                  <button type="button" class="btn btn-outline-secondary btn-sm px-2" id="calendarNextMonthBtn" aria-label="Next Month">
+                    <i class="bi bi-chevron-right"></i>
+                  </button>
+                  <button type="button" class="btn btn-outline-primary btn-sm px-3 fw-semibold" id="calendarTodayBtn">
+                    Today
+                  </button>
+                </div>
+              </div>
+
+              <div class="calendar-weekdays-grid" aria-hidden="true">
+                <div class="calendar-weekday-cell">Sun</div>
+                <div class="calendar-weekday-cell">Mon</div>
+                <div class="calendar-weekday-cell">Tue</div>
+                <div class="calendar-weekday-cell">Wed</div>
+                <div class="calendar-weekday-cell">Thu</div>
+                <div class="calendar-weekday-cell">Fri</div>
+                <div class="calendar-weekday-cell">Sat</div>
+              </div>
+
+              <div id="calendarDaysGrid" class="calendar-days-grid" role="grid" aria-label="Calendar Days">
+                <!-- Populated dynamically by js/app.js -->
+              </div>
+            </section>
+
+            <!-- Selected Day Task Agenda -->
+            <section class="surface-card" aria-label="Selected Day Tasks">
+              <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
+                <div>
+                  <p class="section-kicker mb-1">Selected Date Agenda</p>
+                  <h2 class="surface-title tabular-nums" id="selectedCalendarDateHeading">Tasks Scheduled for Today</h2>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm px-3 fw-semibold" id="addTaskForSelectedDateBtn">
+                  <i class="bi bi-plus-lg me-1"></i>
+                  <span>Add Task on This Date</span>
+                </button>
+              </div>
+
+              <div id="selectedDayTasksList" class="tasks-grid">
+                <!-- Populated dynamically by js/app.js -->
+              </div>
+            </section>
+          </div>
+        </main>
+
+        <footer class="app-footer">
+          <div class="content-container d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2">
+            <div class="small text-secondary"><strong class="text-dark">Apna Planner</strong> · Monthly Semester Calendar</div>
+            <div class="d-flex align-items-center gap-3 small">
+              <a href="dashboard.html" class="btn-footer-link text-decoration-none">Dashboard</a>
+              <a href="tasks.html" class="btn-footer-link text-decoration-none">All Tasks</a>
+              <a href="today.html" class="btn-footer-link text-decoration-none">Today</a>
+              <a href="upcoming.html" class="btn-footer-link text-decoration-none">Upcoming</a>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Add / Edit Task Modal -->
+    <div class="modal fade" id="taskFormModal" tabindex="-1" aria-labelledby="taskFormModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content custom-modal">
+          <div class="modal-header">
+            <h2 class="modal-title fs-5" id="taskFormModalLabel">Add New Task</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <form id="taskForm" novalidate>
+            <div class="modal-body">
+              <input type="hidden" id="taskIdInput" value="" />
+              <div class="mb-3">
+                <label for="taskTitleInput" class="form-label">Task Title <span class="text-danger">*</span></label>
+                <input type="text" class="form-control custom-input" id="taskTitleInput" maxlength="120" required />
+                <div class="invalid-feedback" id="titleErrorFeedback">Please enter a valid task title.</div>
+              </div>
+              <div class="mb-3">
+                <label for="taskDescInput" class="form-label">Description &amp; Notes</label>
+                <textarea class="form-control custom-input" id="taskDescInput" rows="3" maxlength="500"></textarea>
+              </div>
+              <div class="row g-3 mb-3">
+                <div class="col-12 col-sm-6">
+                  <label for="taskCategoryInput" class="form-label">Category <span class="text-danger">*</span></label>
+                  <select class="form-select custom-select" id="taskCategoryInput" required>
+                    <option value="University">University</option>
+                    <option value="Assignments">Assignments</option>
+                    <option value="Projects">Projects</option>
+                    <option value="Exams">Exams</option>
+                    <option value="Personal">Personal</option>
+                  </select>
+                </div>
+                <div class="col-12 col-sm-6">
+                  <label for="taskPriorityInput" class="form-label">Priority <span class="text-danger">*</span></label>
+                  <select class="form-select custom-select" id="taskPriorityInput" required>
+                    <option value="High">High</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="Low">Low</option>
+                  </select>
+                </div>
+              </div>
+              <div class="mb-2">
+                <label for="taskDueDateInput" class="form-label">Due Date <span class="text-danger">*</span></label>
+                <input type="date" class="form-control custom-input tabular-nums" id="taskDueDateInput" required />
+                <div class="invalid-feedback" id="dateErrorFeedback">Please select a valid due date.</div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" class="btn btn-primary" id="saveTaskSubmitBtn">
+                <i class="bi bi-check2"></i>
+                <span id="saveTaskBtnText">Save Task</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteConfirmModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content custom-modal">
+          <div class="modal-header border-0 pb-0">
+            <h2 class="modal-title fs-6 fw-semibold text-danger" id="deleteConfirmModalLabel">
+              <i class="bi bi-exclamation-octagon me-1"></i> Confirm Delete
+            </h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body pt-2">
+            <p class="mb-0 text-secondary small" id="deleteModalMessage">Are you sure you want to delete this task?</p>
+          </div>
+          <div class="modal-footer border-0 pt-0">
+            <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-danger btn-sm" id="confirmDeleteTaskBtn">Delete Task</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>

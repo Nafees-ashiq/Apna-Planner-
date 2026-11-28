@@ -27,6 +27,12 @@ import {
   resolveNavigationAccess,
   resolveTaskActionAccess,
   parseRouteFromLocation,
+  resolveMultiPageFile,
+  detectMultiPageRoute,
+  shouldShowAiAssistantOnPage,
+  buildCalendarMonthGrid,
+  DEFAULT_PROFILE_AVATAR,
+  validateProfileAvatarDataUrl,
   registerUserRecord,
   authenticateUserRecord,
 } from './app.js';
@@ -519,3 +525,145 @@ test('registerUserRecord and authenticateUserRecord manage multi-user accounts w
   assert.equal(authNoAccount.ok, false);
   assert.equal(authNoAccount.noAccount, true);
 });
+
+test('resolveMultiPageFile and detectMultiPageRoute map all 14 public and authenticated HTML pages accurately', () => {
+  assert.equal(resolveMultiPageFile('landing', null), 'index.html');
+  assert.equal(resolveMultiPageFile('features', null), 'features.html');
+  assert.equal(resolveMultiPageFile('about', null), 'about.html');
+  assert.equal(resolveMultiPageFile('support', null), 'support.html');
+  assert.equal(resolveMultiPageFile('login', null), 'login.html');
+  assert.equal(resolveMultiPageFile('signup', null), 'signup.html');
+  assert.equal(resolveMultiPageFile('workspace', 'dashboard'), 'dashboard.html');
+  assert.equal(resolveMultiPageFile('workspace', 'all'), 'tasks.html');
+  assert.equal(resolveMultiPageFile('workspace', 'today'), 'today.html');
+  assert.equal(resolveMultiPageFile('workspace', 'upcoming'), 'upcoming.html');
+  assert.equal(resolveMultiPageFile('calendar', null), 'calendar.html');
+  assert.equal(resolveMultiPageFile('workspace', 'completed'), 'completed.html');
+  assert.equal(resolveMultiPageFile('profile', null), 'profile.html');
+  assert.equal(resolveMultiPageFile('settings', null), 'settings.html');
+  assert.equal(resolveMultiPageFile('report', null), 'dashboard.html#report');
+
+  assert.deepEqual(detectMultiPageRoute('/index.html', '', ''), {
+    htmlFile: 'index.html',
+    page: 'landing',
+    view: null,
+    isProtected: false,
+  });
+  assert.deepEqual(detectMultiPageRoute('/features.html', '', ''), {
+    htmlFile: 'features.html',
+    page: 'features',
+    view: null,
+    isProtected: false,
+  });
+  assert.deepEqual(detectMultiPageRoute('/dashboard.html', '', ''), {
+    htmlFile: 'dashboard.html',
+    page: 'workspace',
+    view: 'dashboard',
+    isProtected: true,
+  });
+  assert.deepEqual(detectMultiPageRoute('/dashboard.html', '', '#report'), {
+    htmlFile: 'dashboard.html',
+    page: 'report',
+    view: 'dashboard',
+    isProtected: true,
+  });
+  assert.deepEqual(detectMultiPageRoute('/tasks.html', '', ''), {
+    htmlFile: 'tasks.html',
+    page: 'workspace',
+    view: 'all',
+    isProtected: true,
+  });
+  assert.deepEqual(detectMultiPageRoute('/today.html', '', ''), {
+    htmlFile: 'today.html',
+    page: 'workspace',
+    view: 'today',
+    isProtected: true,
+  });
+  assert.deepEqual(detectMultiPageRoute('/upcoming.html', '', ''), {
+    htmlFile: 'upcoming.html',
+    page: 'workspace',
+    view: 'upcoming',
+    isProtected: true,
+  });
+  assert.deepEqual(detectMultiPageRoute('/calendar.html', '', ''), {
+    htmlFile: 'calendar.html',
+    page: 'calendar',
+    view: 'calendar',
+    isProtected: true,
+  });
+  assert.deepEqual(detectMultiPageRoute('/completed.html', '', ''), {
+    htmlFile: 'completed.html',
+    page: 'workspace',
+    view: 'completed',
+    isProtected: true,
+  });
+  assert.deepEqual(detectMultiPageRoute('/profile.html', '', ''), {
+    htmlFile: 'profile.html',
+    page: 'profile',
+    view: null,
+    isProtected: true,
+  });
+  assert.deepEqual(detectMultiPageRoute('/settings.html', '', ''), {
+    htmlFile: 'settings.html',
+    page: 'settings',
+    view: null,
+    isProtected: true,
+  });
+
+  // Verify calendar and settings are protected routes
+  assert.equal(isProtectedPage('calendar'), true);
+  assert.equal(isProtectedPage('settings'), true);
+  assert.equal(isProtectedPage('features'), false);
+});
+
+test('buildCalendarMonthGrid builds a 42-day 6-week academic calendar matrix with task counts', () => {
+  const sampleTasks = getSampleTasks(TODAY);
+  // November 2026 (monthZeroIndexed = 10)
+  const grid = buildCalendarMonthGrid(sampleTasks, 2026, 10, TODAY);
+  assert.equal(grid.year, 2026);
+  assert.equal(grid.month, 10);
+  assert.equal(grid.monthLabel, 'November 2026');
+  assert.equal(grid.cells.length, 42);
+  assert.equal(grid.monthStats.totalInMonth, 7);
+
+  const todayCell = grid.cells.find((c) => c.dateStr === TODAY);
+  assert.ok(todayCell);
+  assert.equal(todayCell.isToday, true);
+  assert.equal(todayCell.isCurrentMonth, true);
+  assert.equal(todayCell.tasks.length, 2);
+
+  // Verify Academic AI Assistant visibility rules across pages
+  assert.equal(shouldShowAiAssistantOnPage('landing'), true);
+  assert.equal(shouldShowAiAssistantOnPage('index.html'), true);
+  assert.equal(shouldShowAiAssistantOnPage('features'), true);
+  assert.equal(shouldShowAiAssistantOnPage('about'), true);
+  assert.equal(shouldShowAiAssistantOnPage('support'), true);
+  assert.equal(shouldShowAiAssistantOnPage('workspace'), true);
+  assert.equal(shouldShowAiAssistantOnPage('dashboard.html'), true);
+  assert.equal(shouldShowAiAssistantOnPage('calendar'), true);
+  assert.equal(shouldShowAiAssistantOnPage('profile'), true);
+  assert.equal(shouldShowAiAssistantOnPage('settings'), true);
+  assert.equal(shouldShowAiAssistantOnPage('login'), false);
+  assert.equal(shouldShowAiAssistantOnPage('login.html'), false);
+  assert.equal(shouldShowAiAssistantOnPage('signup'), false);
+  assert.equal(shouldShowAiAssistantOnPage('signup.html'), false);
+});
+
+test('validateProfileAvatarDataUrl validates uploaded profile picture Data URLs and falls back to DEFAULT_PROFILE_AVATAR', () => {
+  const emptyRes = validateProfileAvatarDataUrl('');
+  assert.equal(emptyRes.valid, true);
+  assert.equal(emptyRes.avatarUrl, DEFAULT_PROFILE_AVATAR);
+
+  const samplePngDataUrl =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  const validPngRes = validateProfileAvatarDataUrl(samplePngDataUrl);
+  assert.equal(validPngRes.valid, true);
+  assert.equal(validPngRes.avatarUrl, samplePngDataUrl);
+
+  const invalidRes = validateProfileAvatarDataUrl('data:text/html;base64,PHNjcmlwdD4=');
+  assert.equal(invalidRes.valid, false);
+  assert.equal(invalidRes.avatarUrl, DEFAULT_PROFILE_AVATAR);
+  assert.ok(invalidRes.error?.includes('JPG, PNG, WebP, or GIF'));
+});
+
+

@@ -64,18 +64,31 @@ Built as a **BS Software Engineering / Computer Science** semester project using
 
 ---
 
-## 📁 Project Structure
+## 📁 Project Structure (Multi-Page Architecture)
 
 ```text
 apna-planner/
-├── index.html               # Single-Page Application shell (Landing, Auth, Workspace, Report, Profile, About, Support)
+├── index.html               # Public Landing Page (Hero, Features, How It Works, Benefits, CTA, Footer)
+├── features.html            # Public Product Features & Architecture Specification Page
+├── about.html               # Public About Project & BS Software Engineering Academic Context
+├── support.html             # Public Student Help Center, Campus Contact & Support Ticket Portal
+├── login.html               # Public Student Sign-In Page
+├── signup.html              # Public Student Registration Page
+├── dashboard.html           # Authenticated Executive Academic Dashboard & Printable Schedule Report
+├── tasks.html               # Authenticated Complete Academic Task Directory
+├── today.html               # Authenticated Today's Tasks Focus View
+├── upcoming.html            # Authenticated Upcoming Deadlines Horizon View
+├── calendar.html            # Authenticated Monthly Semester Calendar Grid & Daily Agenda Inspector
+├── completed.html           # Authenticated Completed Deliverables Archive
+├── profile.html             # Authenticated Student Academic Profile & Record Editor
+├── settings.html            # Authenticated Workspace Appearance, JSON Backup & Session Preferences
 ├── css/
-│   └── style.css            # Custom design system, Default/Light/Dark theme tokens, and @media print styles
+│   └── style.css            # Shared academic editorial design system, theme tokens, and @media print styles
 ├── js/
-│   ├── app.js               # Core application controller, authentication/routing guards, CRUD, D3 charts, and pure logic
+│   ├── app.js               # Shared multi-page controller, route guards, CRUD, calendar, D3 charts & pure logic
 │   ├── firebase-db.js       # Firebase Authentication & Firestore cloud synchronization module
-│   └── app.test.ts          # Unit tests for task statistics, validation, auth access control, and per-user isolation
-├── server.ts                # Express backend server (/api/auth/*, /api/tasks/*, /api/chat)
+│   └── app.test.ts          # Unit tests for statistics, validation, auth access control, multi-page routing & calendar
+├── server.ts                # Express backend server (/api/auth/*, /api/tasks/*, /api/chat) & clean URL support
 ├── firestore.rules          # Cloud Firestore security rules
 ├── package.json             # Project scripts and dependencies
 └── SECURITY.md              # Security policy and vulnerability reporting guidelines

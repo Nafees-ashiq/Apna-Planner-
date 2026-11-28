@@ -17,9 +17,20 @@ export const THEME_STORAGE_KEY = 'apna_planner_theme_v1';
 export const USERS_STORAGE_KEY = 'apna_planner_users_v1';
 export const SESSION_STORAGE_KEY = 'apna_planner_auth_session_v1';
 
-export const PUBLIC_PAGES = ['landing', 'about', 'support', 'login', 'signup'];
-export const PROTECTED_PAGES = ['workspace', 'profile', 'report'];
-export const TASK_VIEWS = ['dashboard', 'all', 'today', 'upcoming', 'completed'];
+export const PUBLIC_PAGES = ['landing', 'about', 'features', 'support', 'login', 'signup'];
+export const PROTECTED_PAGES = [
+  'workspace',
+  'dashboard',
+  'tasks',
+  'today',
+  'upcoming',
+  'calendar',
+  'completed',
+  'profile',
+  'settings',
+  'report',
+];
+export const TASK_VIEWS = ['dashboard', 'all', 'today', 'upcoming', 'completed', 'calendar'];
 
 export const THEMES = ['default', 'light', 'dark'];
 export const CATEGORIES = ['University', 'Assignments', 'Projects', 'Exams', 'Personal'];
@@ -598,6 +609,44 @@ export function getSampleTasks(todayStr = getLocalDateString(0)) {
   ];
 }
 
+export const DEFAULT_PROFILE_AVATAR =
+  '/src/assets/images/avatar_student_profile_1795778676565.jpg';
+
+/**
+ * Validates a profile avatar URL or base64 image Data URL.
+ * @param {string | null | undefined} avatarValue
+ * @returns {{valid: boolean, avatarUrl: string, error: string | null}}
+ */
+export function validateProfileAvatarDataUrl(avatarValue) {
+  if (!avatarValue || typeof avatarValue !== 'string' || !avatarValue.trim()) {
+    return {
+      valid: true,
+      avatarUrl: DEFAULT_PROFILE_AVATAR,
+      error: null,
+    };
+  }
+  const trimmed = avatarValue.trim();
+  if (trimmed === DEFAULT_PROFILE_AVATAR || trimmed.startsWith('/src/assets/images/')) {
+    return { valid: true, avatarUrl: trimmed, error: null };
+  }
+  const isImageDataUrl = /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(trimmed);
+  if (!isImageDataUrl) {
+    return {
+      valid: false,
+      avatarUrl: DEFAULT_PROFILE_AVATAR,
+      error: 'Please upload a valid JPG, PNG, WebP, or GIF image file.',
+    };
+  }
+  if (trimmed.length > 2_500_000) {
+    return {
+      valid: false,
+      avatarUrl: DEFAULT_PROFILE_AVATAR,
+      error: 'Profile picture exceeds the maximum storage size. Please choose a smaller image.',
+    };
+  }
+  return { valid: true, avatarUrl: trimmed, error: null };
+}
+
 /**
  * Default Demo Student Profile stored in Local Storage.
  */
@@ -611,6 +660,7 @@ export function getDefaultProfile() {
     semester: '6th Semester',
     rollNumber: 'FA23-BSE-042',
     bio: 'Final-year Software Engineering student focused on full-stack web architecture and clean UI systems.',
+    avatarUrl: DEFAULT_PROFILE_AVATAR,
     emailReminders: true,
     weeklyDigest: true,
   };
@@ -791,6 +841,222 @@ export function parseRouteFromLocation(hashStr = '', searchStr = '') {
   }
 
   return { page: null, view: null };
+}
+
+/**
+ * Maps a logical page name and optional task view to its dedicated multi-page HTML filename.
+ * @param {string} pageName
+ * @param {string | null} [viewName]
+ * @returns {string}
+ */
+export function resolveMultiPageFile(pageName, viewName = null) {
+  const normPage = typeof pageName === 'string' ? pageName.trim().toLowerCase() : 'landing';
+  const normView = typeof viewName === 'string' ? viewName.trim().toLowerCase() : '';
+
+  if (normPage === 'landing' || normPage === 'index' || normPage === 'home') return 'index.html';
+  if (normPage === 'about') return 'about.html';
+  if (normPage === 'features') return 'features.html';
+  if (normPage === 'support') return 'support.html';
+  if (normPage === 'login') return 'login.html';
+  if (normPage === 'signup') return 'signup.html';
+  if (normPage === 'profile') return 'profile.html';
+  if (normPage === 'settings') return 'settings.html';
+  if (normPage === 'calendar') return 'calendar.html';
+  if (normPage === 'report') return 'dashboard.html#report';
+  if (normPage === 'tasks' || normPage === 'all') return 'tasks.html';
+  if (normPage === 'today') return 'today.html';
+  if (normPage === 'upcoming') return 'upcoming.html';
+  if (normPage === 'completed') return 'completed.html';
+
+  if (normPage === 'workspace' || normPage === 'dashboard') {
+    if (normView === 'all' || normView === 'tasks') return 'tasks.html';
+    if (normView === 'today') return 'today.html';
+    if (normView === 'upcoming') return 'upcoming.html';
+    if (normView === 'calendar') return 'calendar.html';
+    if (normView === 'completed') return 'completed.html';
+    return 'dashboard.html';
+  }
+
+  return 'index.html';
+}
+
+/**
+ * Detects the active multi-page HTML file, logical page, and workspace view from window.location.pathname
+ * or document.body.dataset.page.
+ * @param {string} [pathname]
+ * @param {string} [datasetPage]
+ * @param {string} [hashStr]
+ * @returns {{htmlFile: string, page: string, view: string | null, isProtected: boolean}}
+ */
+export function detectMultiPageRoute(pathname = '', datasetPage = '', hashStr = '') {
+  const rawFile = String(pathname || '')
+    .split('/')
+    .pop()
+    ?.trim()
+    .toLowerCase() || '';
+  const cleanSlug = (datasetPage || rawFile.replace(/\.html$/, '') || 'index')
+    .trim()
+    .toLowerCase();
+  const cleanHash = String(hashStr || '')
+    .replace(/^#\/?/, '')
+    .trim()
+    .toLowerCase();
+
+  switch (cleanSlug) {
+    case 'about':
+      return { htmlFile: 'about.html', page: 'about', view: null, isProtected: false };
+    case 'features':
+      return { htmlFile: 'features.html', page: 'features', view: null, isProtected: false };
+    case 'support':
+      return { htmlFile: 'support.html', page: 'support', view: null, isProtected: false };
+    case 'login':
+      return { htmlFile: 'login.html', page: 'login', view: null, isProtected: false };
+    case 'signup':
+      return { htmlFile: 'signup.html', page: 'signup', view: null, isProtected: false };
+    case 'dashboard':
+      return {
+        htmlFile: 'dashboard.html',
+        page: cleanHash === 'report' ? 'report' : 'workspace',
+        view: 'dashboard',
+        isProtected: true,
+      };
+    case 'tasks':
+    case 'all':
+      return { htmlFile: 'tasks.html', page: 'workspace', view: 'all', isProtected: true };
+    case 'today':
+      return { htmlFile: 'today.html', page: 'workspace', view: 'today', isProtected: true };
+    case 'upcoming':
+      return { htmlFile: 'upcoming.html', page: 'workspace', view: 'upcoming', isProtected: true };
+    case 'calendar':
+      return { htmlFile: 'calendar.html', page: 'calendar', view: 'calendar', isProtected: true };
+    case 'completed':
+      return { htmlFile: 'completed.html', page: 'workspace', view: 'completed', isProtected: true };
+    case 'profile':
+      return { htmlFile: 'profile.html', page: 'profile', view: null, isProtected: true };
+    case 'settings':
+      return { htmlFile: 'settings.html', page: 'settings', view: null, isProtected: true };
+    case 'index':
+    case 'landing':
+    default:
+      return { htmlFile: 'index.html', page: 'landing', view: null, isProtected: false };
+  }
+}
+
+/**
+ * Determines whether the Academic AI Assistant is allowed on a given page or filename.
+ * Returns false on Sign Up and Login pages.
+ * @param {string} [pageOrFile]
+ * @returns {boolean}
+ */
+export function shouldShowAiAssistantOnPage(pageOrFile = '') {
+  const clean = String(pageOrFile || '')
+    .trim()
+    .toLowerCase()
+    .replace(/^\/+/, '')
+    .replace(/\.html$/, '');
+  return clean !== 'login' && clean !== 'signup';
+}
+
+/**
+ * Pure helper that builds a 42-cell (6 weeks x 7 days) monthly academic calendar grid
+ * with tasks grouped by YYYY-MM-DD due date for calendar.html.
+ * @param {Array<any>} tasks
+ * @param {number} year
+ * @param {number} monthZeroIndexed (0 = January, 11 = December)
+ * @param {string} [todayStr]
+ * @returns {{year: number, month: number, monthLabel: string, cells: Array<{dateStr: string, dayNumber: number, isCurrentMonth: boolean, isToday: boolean, tasks: Array<any>, totalCount: number, completedCount: number, pendingCount: number, highPriorityCount: number}>, monthStats: {totalInMonth: number, completedInMonth: number, pendingInMonth: number, highPriorityInMonth: number}}}
+ */
+export function buildCalendarMonthGrid(
+  tasks,
+  year,
+  monthZeroIndexed,
+  todayStr = getLocalDateString(0)
+) {
+  const safeTasks = Array.isArray(tasks) ? tasks : [];
+  const firstOfMonth = new Date(year, monthZeroIndexed, 1);
+  const resolvedYear = firstOfMonth.getFullYear();
+  const resolvedMonth = firstOfMonth.getMonth();
+
+  const monthLabel = firstOfMonth.toLocaleDateString('en-US', {
+    month: 'long',
+    year: 'numeric',
+  });
+
+  const startDayOfWeek = firstOfMonth.getDay(); // 0 (Sun) - 6 (Sat)
+  const gridStartDate = new Date(resolvedYear, resolvedMonth, 1 - startDayOfWeek);
+
+  const tasksByDate = new Map();
+  safeTasks.forEach((t) => {
+    if (!t || typeof t.dueDate !== 'string') return;
+    const key = t.dueDate.trim();
+    if (!tasksByDate.has(key)) {
+      tasksByDate.set(key, []);
+    }
+    tasksByDate.get(key).push(t);
+  });
+
+  const cells = [];
+  let totalInMonth = 0;
+  let completedInMonth = 0;
+  let pendingInMonth = 0;
+  let highPriorityInMonth = 0;
+
+  for (let i = 0; i < 42; i += 1) {
+    const cellDate = new Date(
+      gridStartDate.getFullYear(),
+      gridStartDate.getMonth(),
+      gridStartDate.getDate() + i
+    );
+    const y = cellDate.getFullYear();
+    const m = String(cellDate.getMonth() + 1).padStart(2, '0');
+    const d = String(cellDate.getDate()).padStart(2, '0');
+    const dateStr = `${y}-${m}-${d}`;
+    const isCurrentMonth = cellDate.getMonth() === resolvedMonth;
+    const isToday = dateStr === todayStr;
+
+    const dayTasks = (tasksByDate.get(dateStr) || []).slice().sort((a, b) => {
+      if (Boolean(a.completed) !== Boolean(b.completed)) {
+        return a.completed ? 1 : -1;
+      }
+      return (PRIORITY_WEIGHT[b.priority] || 0) - (PRIORITY_WEIGHT[a.priority] || 0);
+    });
+
+    const completedCount = dayTasks.filter((t) => t.completed).length;
+    const pendingCount = dayTasks.length - completedCount;
+    const highPriorityCount = dayTasks.filter((t) => !t.completed && t.priority === 'High').length;
+
+    if (isCurrentMonth) {
+      totalInMonth += dayTasks.length;
+      completedInMonth += completedCount;
+      pendingInMonth += pendingCount;
+      highPriorityInMonth += highPriorityCount;
+    }
+
+    cells.push({
+      dateStr,
+      dayNumber: cellDate.getDate(),
+      isCurrentMonth,
+      isToday,
+      tasks: dayTasks,
+      totalCount: dayTasks.length,
+      completedCount,
+      pendingCount,
+      highPriorityCount,
+    });
+  }
+
+  return {
+    year: resolvedYear,
+    month: resolvedMonth,
+    monthLabel,
+    cells,
+    monthStats: {
+      totalInMonth,
+      completedInMonth,
+      pendingInMonth,
+      highPriorityInMonth,
+    },
+  };
 }
 
 /**
@@ -1312,12 +1578,16 @@ export function buildSemesterScheduleReport(
    Browser DOM Controller (Runs only when document is available)
    ============================================================================ */
 if (typeof document !== 'undefined') {
+  const nowDate = new Date();
   const appState = {
     tasks: [],
     theme: 'default', // 'default' | 'light' | 'dark'
-    currentPage: 'landing', // 'landing' | 'workspace' | 'signup' | 'login' | 'profile' | 'about' | 'support' | 'report'
-    currentView: 'dashboard', // 'dashboard' | 'all' | 'today' | 'upcoming' | 'completed'
+    currentPage: 'landing', // 'landing' | 'workspace' | 'signup' | 'login' | 'profile' | 'about' | 'features' | 'support' | 'report' | 'calendar' | 'settings'
+    currentView: 'dashboard', // 'dashboard' | 'all' | 'today' | 'upcoming' | 'completed' | 'calendar'
     reportScope: 'all', // 'all' | 'pending' | 'high' | 'completed'
+    calendarYear: nowDate.getFullYear(),
+    calendarMonth: nowDate.getMonth(),
+    selectedCalendarDate: getLocalDateString(0, nowDate),
     searchQuery: '',
     categoryFilter: 'All',
     priorityFilter: 'All',
@@ -1712,6 +1982,7 @@ if (typeof document !== 'undefined') {
     if (!appState.isAuthenticated || !appState.currentUser?.id) return;
     try {
       const userId = appState.currentUser.id;
+      const avatarCheck = validateProfileAvatarDataUrl(appState.userProfile.avatarUrl);
       const safeProfile = {
         id: userId,
         name: appState.userProfile.name,
@@ -1721,6 +1992,7 @@ if (typeof document !== 'undefined') {
         semester: appState.userProfile.semester,
         rollNumber: appState.userProfile.rollNumber,
         bio: appState.userProfile.bio,
+        avatarUrl: avatarCheck.valid ? avatarCheck.avatarUrl : DEFAULT_PROFILE_AVATAR,
         emailReminders: Boolean(appState.userProfile.emailReminders),
         weeklyDigest: Boolean(appState.userProfile.weeklyDigest),
       };
@@ -1823,6 +2095,17 @@ if (typeof document !== 'undefined') {
    * @param {boolean} [forceState]
    */
   function toggleGeminiChatPanel(forceState) {
+    const isAuthPage = appState.currentPage === 'login' || appState.currentPage === 'signup';
+    if (!appState.isAuthenticated || isAuthPage) {
+      appState.chatOpen = false;
+      document.getElementById('geminiChatPanel')?.classList.add('d-none');
+      document.getElementById('geminiChatToggleBtn')?.classList.add('d-none');
+      if (forceState === true) {
+        requireAuthForTaskAction('use the Academic AI Assistant');
+      }
+      return;
+    }
+
     const panel = document.getElementById('geminiChatPanel');
     const toggleBtn = document.getElementById('geminiChatToggleBtn');
     if (!panel) return;
@@ -1844,6 +2127,14 @@ if (typeof document !== 'undefined') {
    * @param {string} rawMessage
    */
   async function sendGeminiChatMessage(rawMessage) {
+    if (
+      !appState.isAuthenticated ||
+      appState.currentPage === 'login' ||
+      appState.currentPage === 'signup'
+    ) {
+      requireAuthForTaskAction('use the Academic AI Assistant');
+      return;
+    }
     const text = typeof rawMessage === 'string' ? rawMessage.trim() : '';
     if (!text || appState.chatLoading) return;
 
@@ -2071,6 +2362,21 @@ if (typeof document !== 'undefined') {
     if (addTaskBtn) {
       addTaskBtn.classList.toggle('d-none', !loggedIn);
     }
+
+    const hideAiAccess =
+      !loggedIn ||
+      appState.currentPage === 'login' ||
+      appState.currentPage === 'signup' ||
+      !isProtectedPage(appState.currentPage);
+    const aiToggleBtn = document.getElementById('geminiChatToggleBtn');
+    const aiPanel = document.getElementById('geminiChatPanel');
+    if (aiToggleBtn) {
+      aiToggleBtn.classList.toggle('d-none', hideAiAccess);
+    }
+    if (aiPanel && hideAiAccess) {
+      appState.chatOpen = false;
+      aiPanel.classList.add('d-none');
+    }
   }
 
   /**
@@ -2102,23 +2408,55 @@ if (typeof document !== 'undefined') {
   }
 
   /**
-   * Switches between workspace task views ('dashboard', 'all', 'today', 'upcoming', 'completed')
-   * and dedicated pages ('landing', 'signup', 'login', 'profile', 'about', 'support', 'report').
-   * Enforces strict route protection and synchronizes browser history for back/forward protection.
+   * Switches between workspace task views ('dashboard', 'all', 'today', 'upcoming', 'completed', 'calendar')
+   * and dedicated multi-page HTML files ('index.html', 'about.html', 'features.html', 'support.html',
+   * 'login.html', 'signup.html', 'dashboard.html', 'tasks.html', 'today.html', 'upcoming.html',
+   * 'calendar.html', 'completed.html', 'profile.html', 'settings.html').
+   * Enforces strict route protection across separate HTML files and in-page views.
    */
   function navigateToPage(pageName, taskView = null, options = {}) {
     const access = resolveNavigationAccess(pageName, taskView, appState.isAuthenticated);
+    const activeRoute = detectMultiPageRoute(
+      window.location.pathname,
+      document.body?.dataset?.page || '',
+      window.location.hash
+    );
+
+    const desiredPage = access.allowed ? access.page : 'login';
+    const desiredView = access.allowed ? access.view || taskView : null;
+    const targetFileWithHash = resolveMultiPageFile(desiredPage, desiredView);
+    const [targetFileOnly, targetHashPart] = targetFileWithHash.split('#');
+
+    // Check if we need to perform an actual multi-page HTML navigation
+    const isSameHtmlFile = activeRoute.htmlFile === targetFileOnly;
+
+    if (!isSameHtmlFile && !options.stayInDocument) {
+      let targetUrl = targetFileWithHash;
+      if (!access.allowed && targetFileOnly === 'login.html') {
+        targetUrl = 'login.html?auth_required=1';
+      } else if (options.queryParams) {
+        targetUrl = `${targetFileOnly}?${options.queryParams}`;
+      }
+      if (options.replaceHistory || !access.allowed) {
+        window.location.replace(targetUrl);
+      } else {
+        window.location.href = targetUrl;
+      }
+      return;
+    }
 
     if (!access.allowed) {
-      // Logged-out visitor tried to access Dashboard, Profile, Report, or any task view -> redirect to Login
-      appState.currentPage = access.page; // 'login'
+      appState.currentPage = 'login';
       if (!options.skipAuthNotice) {
         showNotification('Please log in to access your Dashboard, Profile, and tasks.', 'warning');
       }
     } else {
-      appState.currentPage = access.page;
-      if (access.view) {
-        appState.currentView = access.view;
+      appState.currentPage = desiredPage;
+      if (desiredView) {
+        appState.currentView = desiredView;
+      }
+      if (targetHashPart === 'report') {
+        appState.currentPage = 'report';
       }
     }
 
@@ -2131,16 +2469,25 @@ if (typeof document !== 'undefined') {
       login: 'pageLogin',
       profile: 'pageProfile',
       about: 'pageAbout',
+      features: 'pageFeatures',
       support: 'pageSupport',
       report: 'pageReport',
+      calendar: 'pageCalendar',
+      settings: 'pageSettings',
     };
 
-    Object.entries(pageMap).forEach(([key, domId]) => {
-      const el = document.getElementById(domId);
-      if (el) {
-        el.classList.toggle('d-none', key !== appState.currentPage);
-      }
-    });
+    // Only toggle in-page containers if multiple page-view containers exist in the current document
+    const existingContainers = Object.values(pageMap)
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+    if (existingContainers.length > 1) {
+      Object.entries(pageMap).forEach(([key, domId]) => {
+        const el = document.getElementById(domId);
+        if (el) {
+          el.classList.toggle('d-none', key !== appState.currentPage);
+        }
+      });
+    }
 
     // Update Sidebar & Top Navbar active states
     document.querySelectorAll('.sidebar-link[data-view]').forEach((btn) => {
@@ -2151,19 +2498,22 @@ if (typeof document !== 'undefined') {
     });
 
     document.querySelectorAll('.sidebar-link[data-nav-page]').forEach((btn) => {
+      const navTarget = btn.getAttribute('data-nav-page');
       const isMatch =
-        appState.currentPage !== 'workspace' &&
-        btn.getAttribute('data-nav-page') === appState.currentPage;
+        (appState.currentPage !== 'workspace' && navTarget === appState.currentPage) ||
+        (appState.currentPage === 'workspace' && navTarget === appState.currentView);
       btn.classList.toggle('active', isMatch);
     });
 
-    document.querySelectorAll('.top-nav-link').forEach((btn) => {
+    document.querySelectorAll('.top-nav-link, .public-nav-link').forEach((btn) => {
       const navPage = btn.getAttribute('data-nav-page');
       const navView = btn.getAttribute('data-view');
       const isActive =
         (navPage && appState.currentPage === navPage) ||
         (navView && appState.currentPage === 'workspace' && appState.currentView === navView);
-      btn.classList.toggle('active', Boolean(isActive));
+      if (navPage || navView) {
+        btn.classList.toggle('active', Boolean(isActive));
+      }
     });
 
     // Update Top Header Title
@@ -2173,8 +2523,11 @@ if (typeof document !== 'undefined') {
       login: 'Login',
       profile: 'User Profile',
       about: 'About Us',
+      features: 'Features',
       support: 'Customer Support',
       report: 'Schedule Report',
+      calendar: 'Semester Calendar',
+      settings: 'Workspace Settings',
     };
 
     const viewTitles = {
@@ -2183,6 +2536,7 @@ if (typeof document !== 'undefined') {
       today: "Today's Tasks",
       upcoming: 'Upcoming Tasks',
       completed: 'Completed Tasks',
+      calendar: 'Semester Calendar',
     };
 
     const titleEl = document.getElementById('currentViewTitle');
@@ -2194,57 +2548,39 @@ if (typeof document !== 'undefined') {
       }
     }
 
-    // Sync URL hash & history state so direct URLs and browser back navigation are protected
-    if (!isHandlingPopState && typeof window !== 'undefined' && window.history) {
-      const targetHash =
-        appState.currentPage === 'workspace'
-          ? `#${appState.currentView || 'dashboard'}`
-          : `#${appState.currentPage}`;
-      const statePayload = {
-        page: appState.currentPage,
-        view: appState.currentPage === 'workspace' ? appState.currentView : null,
-      };
-      try {
-        if (options.replaceHistory || !access.allowed) {
-          window.history.replaceState(statePayload, '', targetHash);
-        } else if (window.location.hash !== targetHash) {
-          window.history.pushState(statePayload, '', targetHash);
-        }
-      } catch {
-        // Ignore history API restrictions in sandboxed environments
-      }
-    }
-
     closeMobileSidebar();
     renderApp();
   }
 
   /**
-   * Updates all statistic counters, sidebar counts, and Dashboard overview cards.
+   * Updates all statistic counters, sidebar counts, and Dashboard overview cards (null-safe across pages).
    */
   function renderStatisticsAndInsights() {
     const todayStr = getLocalDateString(0);
     const stats = calculateStatistics(appState.tasks, todayStr);
 
+    const setText = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = String(val);
+    };
+
     // Top 4 Stat Cards
-    document.getElementById('statTotalCount').textContent = String(stats.total);
-    document.getElementById('statCompletedCount').textContent = String(stats.completed);
-    document.getElementById('statPendingCount').textContent = String(stats.pending);
-    document.getElementById('statOverdueCount').textContent = String(stats.overdue);
+    setText('statTotalCount', stats.total);
+    setText('statCompletedCount', stats.completed);
+    setText('statPendingCount', stats.pending);
+    setText('statOverdueCount', stats.overdue);
 
     // Sidebar view counts
-    document.getElementById('navCountDashboard').textContent = String(stats.viewCounts.dashboard);
-    document.getElementById('navCountAll').textContent = String(stats.viewCounts.all);
-    document.getElementById('navCountToday').textContent = String(stats.viewCounts.today);
-    document.getElementById('navCountUpcoming').textContent = String(stats.viewCounts.upcoming);
-    document.getElementById('navCountCompleted').textContent = String(stats.viewCounts.completed);
+    setText('navCountDashboard', stats.viewCounts.dashboard);
+    setText('navCountAll', stats.viewCounts.all);
+    setText('navCountToday', stats.viewCounts.today);
+    setText('navCountUpcoming', stats.viewCounts.upcoming);
+    setText('navCountCompleted', stats.viewCounts.completed);
+    setText('navCountCalendar', stats.total);
 
     // Sidebar category counts
     for (const cat of CATEGORIES) {
-      const el = document.getElementById(`catCount${cat}`);
-      if (el) {
-        el.textContent = String(stats.byCategory[cat]?.total ?? 0);
-      }
+      setText(`catCount${cat}`, stats.byCategory[cat]?.total ?? 0);
     }
 
     // Sidebar Completion Progress Bar
@@ -2263,7 +2599,7 @@ if (typeof document !== 'undefined') {
       profStatsEl.textContent = `${stats.completed} / ${stats.total} (${stats.completionRate}%)`;
     }
 
-    // Render D3.js Priority & Category Visualizations in the Dashboard Statistics Section
+    // Render D3.js Priority & Category Visualizations if containers exist on this page
     renderD3DashboardCharts(stats);
 
     // Show or hide Dashboard Insights Section based on active view
@@ -2605,11 +2941,16 @@ if (typeof document !== 'undefined') {
       completed: 'Completed & Submitted Tasks',
     };
 
-    document.getElementById('taskListHeading').textContent =
-      headingMap[appState.currentView] || 'Tasks';
+    const headingEl = document.getElementById('taskListHeading');
+    if (headingEl) {
+      headingEl.textContent = headingMap[appState.currentView] || 'Tasks';
+    }
 
     const countLabel = `${visibleTasks.length} ${visibleTasks.length === 1 ? 'task' : 'tasks'}`;
-    document.getElementById('taskResultCount').textContent = countLabel;
+    const resultCountEl = document.getElementById('taskResultCount');
+    if (resultCountEl) {
+      resultCountEl.textContent = countLabel;
+    }
 
     // Show/hide "Clear Completed" button if there are any completed tasks
     const clearCompletedBtn = document.getElementById('clearCompletedBtn');
@@ -2633,7 +2974,10 @@ if (typeof document !== 'undefined') {
         if (appState.categoryFilter !== 'All') parts.push(`Category: ${appState.categoryFilter}`);
         if (appState.priorityFilter !== 'All') parts.push(`Priority: ${appState.priorityFilter}`);
         if (appState.searchQuery.trim() !== '') parts.push(`Search: "${appState.searchQuery.trim()}"`);
-        document.getElementById('activeFiltersText').textContent = `Active filters — ${parts.join(' · ')}`;
+        const activeFiltersTextEl = document.getElementById('activeFiltersText');
+        if (activeFiltersTextEl) {
+          activeFiltersTextEl.textContent = `Active filters — ${parts.join(' · ')}`;
+        }
       }
     }
 
@@ -2651,6 +2995,7 @@ if (typeof document !== 'undefined') {
     const tasksContainer = document.getElementById('tasksContainer');
     const emptyStateContainer = document.getElementById('emptyStateContainer');
     const emptyResetBtn = document.getElementById('emptyStateResetFilterBtn');
+    if (!tasksContainer || !emptyStateContainer) return;
 
     if (visibleTasks.length === 0) {
       tasksContainer.innerHTML = '';
@@ -2781,6 +3126,20 @@ if (typeof document !== 'undefined') {
     if (remEl) remEl.checked = Boolean(p.emailReminders);
     const digEl = document.getElementById('profileWeeklyDigestSwitch');
     if (digEl) digEl.checked = Boolean(p.weeklyDigest);
+
+    const avatarImgEl = document.getElementById('profileAvatarImg');
+    const resolvedAvatar =
+      p.avatarUrl && typeof p.avatarUrl === 'string' && p.avatarUrl.trim()
+        ? p.avatarUrl.trim()
+        : DEFAULT_PROFILE_AVATAR;
+    if (avatarImgEl) {
+      avatarImgEl.src = resolvedAvatar;
+    }
+    const resetAvatarBtn = document.getElementById('resetProfileAvatarBtn');
+    if (resetAvatarBtn) {
+      const isDefaultAvatar = resolvedAvatar === DEFAULT_PROFILE_AVATAR;
+      resetAvatarBtn.disabled = isDefaultAvatar;
+    }
   }
 
   /**
@@ -3032,7 +3391,176 @@ if (typeof document !== 'undefined') {
   }
 
   /**
-   * Master render function that updates statistics, dashboard insights, task list, profile, support history, and printable schedule report.
+   * Renders the interactive Monthly Academic Calendar grid & selected day agenda on calendar.html.
+   */
+  function renderCalendarPage() {
+    const gridEl = document.getElementById('calendarDaysGrid');
+    if (!gridEl) return;
+
+    const todayStr = getLocalDateString(0);
+    const calData = buildCalendarMonthGrid(
+      appState.tasks,
+      appState.calendarYear,
+      appState.calendarMonth,
+      todayStr
+    );
+
+    const setText = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = String(val);
+    };
+
+    setText('calendarMonthTitle', calData.monthLabel);
+    setText('calStatMonthTotal', calData.monthStats.totalInMonth);
+    setText('calStatMonthCompleted', calData.monthStats.completedInMonth);
+    setText('calStatMonthPending', calData.monthStats.pendingInMonth);
+    setText('calStatMonthHigh', calData.monthStats.highPriorityInMonth);
+
+    gridEl.innerHTML = calData.cells
+      .map((cell) => {
+        const classes = ['calendar-day-cell'];
+        if (!cell.isCurrentMonth) classes.push('is-outside-month');
+        if (cell.isToday) classes.push('is-today');
+        if (cell.dateStr === appState.selectedCalendarDate) classes.push('is-selected');
+
+        const tasksPreviewHtml = cell.tasks
+          .slice(0, 3)
+          .map((t) => {
+            const pClass = t.priority === 'High' && !t.completed ? 'priority-high' : '';
+            const cClass = t.completed ? 'is-completed' : '';
+            return `<div class="calendar-task-item ${pClass} ${cClass}">${escapeHtml(t.title)}</div>`;
+          })
+          .join('');
+
+        const moreHtml =
+          cell.tasks.length > 3
+            ? `<div class="calendar-day-count">+${cell.tasks.length - 3} more</div>`
+            : '';
+
+        return `
+          <button
+            type="button"
+            class="${classes.join(' ')}"
+            data-calendar-date="${escapeHtml(cell.dateStr)}"
+            aria-label="Select date ${escapeHtml(cell.dateStr)} (${cell.totalCount} tasks)"
+          >
+            <div class="calendar-day-header">
+              <span class="calendar-day-number">${cell.dayNumber}</span>
+              ${
+                cell.totalCount > 0
+                  ? `<span class="calendar-day-count">${cell.totalCount} ${cell.totalCount === 1 ? 'task' : 'tasks'}</span>`
+                  : ''
+              }
+            </div>
+            <div class="calendar-day-tasks">
+              ${tasksPreviewHtml}
+              ${moreHtml}
+            </div>
+          </button>
+        `;
+      })
+      .join('');
+
+    // Render Selected Day Tasks Panel
+    const selectedDateStr = appState.selectedCalendarDate || todayStr;
+    setText('selectedCalendarDateHeading', `Tasks Scheduled for ${selectedDateStr}`);
+
+    const selectedDayListEl = document.getElementById('selectedDayTasksList');
+    if (selectedDayListEl) {
+      const dayTasks = appState.tasks.filter((t) => t.dueDate === selectedDateStr);
+      if (dayTasks.length === 0) {
+        selectedDayListEl.innerHTML = `
+          <div class="text-center py-4 text-muted small">
+            <i class="bi bi-calendar2-check d-block fs-4 mb-1 text-secondary"></i>
+            No academic tasks due on <strong class="tabular-nums">${escapeHtml(selectedDateStr)}</strong>.
+          </div>
+        `;
+      } else {
+        selectedDayListEl.innerHTML = dayTasks
+          .map((task) => {
+            const priorityClass =
+              task.priority === 'High'
+                ? 'meta-priority-high'
+                : task.priority === 'Medium'
+                ? 'meta-priority-medium'
+                : 'meta-priority-low';
+            const statusLabel = task.completed
+              ? '<span class="meta-status-completed">Completed</span>'
+              : isTaskOverdue(task, todayStr)
+              ? '<span class="meta-due-overdue">Overdue</span>'
+              : '<span>Pending</span>';
+
+            return `
+              <article class="task-card ${task.completed ? 'is-completed' : ''}" data-task-id="${escapeHtml(task.id)}">
+                <div class="task-card-left">
+                  <button
+                    type="button"
+                    class="task-checkbox-btn ${task.completed ? 'checked' : ''}"
+                    data-action="toggle"
+                    data-task-id="${escapeHtml(task.id)}"
+                    aria-label="Toggle task completion"
+                  >
+                    ${task.completed ? '<i class="bi bi-check-lg"></i>' : ''}
+                  </button>
+                  <div class="task-body">
+                    <div class="task-title-row">
+                      <h3 class="task-title">${escapeHtml(task.title)}</h3>
+                    </div>
+                    ${task.description ? `<p class="task-desc">${escapeHtml(task.description)}</p>` : ''}
+                    <div class="task-meta-line">
+                      <span class="meta-category">${escapeHtml(task.category)}</span>
+                      <span class="meta-sep">·</span>
+                      <span class="${priorityClass}">${escapeHtml(task.priority)} Priority</span>
+                      <span class="meta-sep">·</span>
+                      ${statusLabel}
+                    </div>
+                  </div>
+                </div>
+                <div class="task-actions">
+                  <button type="button" class="btn-task-action" data-action="edit" data-task-id="${escapeHtml(task.id)}" title="Edit Task">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button type="button" class="btn-task-action btn-delete" data-action="delete" data-task-id="${escapeHtml(task.id)}" title="Delete Task">
+                    <i class="bi bi-trash3"></i>
+                  </button>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+      }
+    }
+  }
+
+  /**
+   * Renders Workspace Settings Page controls on settings.html.
+   */
+  function renderSettingsPage() {
+    const settingsUserEl = document.getElementById('settingsAccountEmail');
+    if (settingsUserEl) {
+      settingsUserEl.textContent = appState.userProfile.email || 'student@apnaplanner.edu.pk';
+    }
+    const settingsNameEl = document.getElementById('settingsAccountName');
+    if (settingsNameEl) {
+      settingsNameEl.textContent = appState.userProfile.name || 'Ayesha Khan';
+    }
+    const settingsUserIdEl = document.getElementById('settingsAccountUserId');
+    if (settingsUserIdEl) {
+      settingsUserIdEl.textContent = appState.currentUser?.id || 'user-demo-student';
+    }
+    const settingsTaskCountEl = document.getElementById('settingsStoredTaskCount');
+    if (settingsTaskCountEl) {
+      settingsTaskCountEl.textContent = `${appState.tasks.length} tasks stored`;
+    }
+
+    document.querySelectorAll('.theme-choice-card[data-theme-option]').forEach((card) => {
+      const isMatch = card.getAttribute('data-theme-option') === appState.theme;
+      card.classList.toggle('active', isMatch);
+    });
+  }
+
+  /**
+   * Master render function that updates statistics, dashboard insights, task list, profile, support history, calendar, settings, and printable schedule report.
    */
   function renderApp() {
     renderStatisticsAndInsights();
@@ -3040,6 +3568,8 @@ if (typeof document !== 'undefined') {
     renderProfilePage();
     renderSupportTicketsHistory();
     renderScheduleReportPage();
+    renderCalendarPage();
+    renderSettingsPage();
   }
 
   /**
@@ -3381,17 +3911,19 @@ if (typeof document !== 'undefined') {
 
     document.getElementById('signupForm').reset();
 
-    // Pre-fill Login email for convenience and redirect to Login page as required
+    // Pre-fill Login email for convenience and redirect to Login page (login.html) as required
     const loginEmailEl = document.getElementById('loginEmailInput');
     const loginPasswordEl = document.getElementById('loginPasswordInput');
     if (loginEmailEl) loginEmailEl.value = registration.user.email;
     if (loginPasswordEl) loginPasswordEl.value = '';
 
-    navigateToPage('login');
     showNotification(
-      `Account created for ${registration.user.name}! Please log in to access your Dashboard.`,
+      `Account created for ${registration.user.name}! Redirecting to Login...`,
       'success'
     );
+    navigateToPage('login', null, {
+      queryParams: `registered=1&email=${encodeURIComponent(registration.user.email)}`,
+    });
 
     // Best-effort sync with optional Node backend
     fetch('/api/auth/register', {
@@ -3437,14 +3969,16 @@ if (typeof document !== 'undefined') {
       if (authResult.noAccount) {
         document.getElementById('loginEmailInput').classList.add('is-invalid');
         document.getElementById('loginEmailError').textContent = authResult.error;
-        // If visitor has no account, redirect them to Sign Up and pre-fill their email
+        // If visitor has no account, redirect them to Sign Up (signup.html) and pre-fill their email
         const signupEmailEl = document.getElementById('signupEmailInput');
         if (signupEmailEl) signupEmailEl.value = email.trim();
-        navigateToPage('signup');
         showNotification(
-          'No account found for that email. Please Sign Up to create your account.',
+          'No account found for that email. Redirecting to Sign Up...',
           'warning'
         );
+        navigateToPage('signup', null, {
+          queryParams: `no_account=1&email=${encodeURIComponent(email.trim())}`,
+        });
         return;
       }
 
@@ -3470,9 +4004,9 @@ if (typeof document !== 'undefined') {
     loadCurrentUserWorkspaceFromStorage();
 
     document.getElementById('loginForm').reset();
+    showNotification(`Welcome back, ${appState.userProfile.name}!`, 'success');
     navigateToPage('workspace', 'dashboard');
     checkAndNotifyOverdueTasks();
-    showNotification(`Welcome back, ${appState.userProfile.name}!`, 'success');
 
     // Best-effort sync with optional Node backend
     fetch('/api/auth/login', {
@@ -3732,40 +4266,90 @@ if (typeof document !== 'undefined') {
 
     loadStateFromStorage();
 
-    // Determine initial route on page load / refresh:
-    // - Logged-out visitor or first-time visitor lands on Landing Page ('landing'),
-    //   or if a direct URL/hash points to a protected route, redirects to Login.
-    // - Logged-in user on refresh stays on Dashboard (or requested route).
+    // Detect active multi-page HTML document (e.g. index.html, about.html, features.html, support.html,
+    // login.html, signup.html, dashboard.html, tasks.html, today.html, upcoming.html, calendar.html,
+    // completed.html, profile.html, settings.html)
+    const activeMultiPage = detectMultiPageRoute(
+      window.location.pathname,
+      document.body?.dataset?.page || '',
+      window.location.hash
+    );
+
+    // 1. Strict Multi-Page Authentication Guard on Load:
+    // - If a logged-out user tries to access any protected HTML page directly, redirect to login.html
+    if (activeMultiPage.isProtected && !appState.isAuthenticated) {
+      window.location.replace('login.html?auth_required=1');
+      return;
+    }
+
+    // - If a logged-in user visits login.html or signup.html, redirect to dashboard.html
+    if (
+      appState.isAuthenticated &&
+      (activeMultiPage.page === 'login' || activeMultiPage.page === 'signup')
+    ) {
+      window.location.replace('dashboard.html');
+      return;
+    }
+
+    // 2. Also support URL hash or query overrides if navigated via #report or ?page=...
     const requestedRoute = parseRouteFromLocation(window.location.hash, window.location.search);
     if (requestedRoute.page) {
-      navigateToPage(requestedRoute.page, requestedRoute.view, {
+      navigateToPage(requestedRoute.page, requestedRoute.view || activeMultiPage.view, {
         replaceHistory: true,
-      });
-    } else if (appState.isAuthenticated) {
-      navigateToPage('workspace', 'dashboard', {
-        replaceHistory: true,
-        skipAuthNotice: true,
+        stayInDocument:
+          requestedRoute.page === activeMultiPage.page ||
+          (activeMultiPage.htmlFile === 'dashboard.html' && requestedRoute.page === 'report'),
       });
     } else {
-      navigateToPage('landing', null, {
+      navigateToPage(activeMultiPage.page, activeMultiPage.view, {
         replaceHistory: true,
         skipAuthNotice: true,
+        stayInDocument: true,
       });
     }
 
-    // Protect browser Back/Forward navigation and direct hash changes
-    window.addEventListener('popstate', (event) => {
-      isHandlingPopState = true;
-      try {
-        const statePage = event.state?.page;
-        const stateView = event.state?.view;
-        const fromUrl = parseRouteFromLocation(window.location.hash, window.location.search);
-        const nextPage =
-          statePage || fromUrl.page || (appState.isAuthenticated ? 'workspace' : 'landing');
-        const nextView = stateView || fromUrl.view || 'dashboard';
-        navigateToPage(nextPage, nextView, { replaceHistory: true });
-      } finally {
-        isHandlingPopState = false;
+    // 3. Handle URL query notifications on login.html and signup.html
+    try {
+      const searchParams = new URLSearchParams(window.location.search);
+      const prefillEmail = searchParams.get('email');
+      if (prefillEmail) {
+        const loginEmailEl = document.getElementById('loginEmailInput');
+        if (loginEmailEl) loginEmailEl.value = prefillEmail;
+        const signupEmailEl = document.getElementById('signupEmailInput');
+        if (signupEmailEl) signupEmailEl.value = prefillEmail;
+      }
+      if (searchParams.get('registered') === '1') {
+        showNotification(
+          'Registration complete! Please log in with your credentials to open your Dashboard.',
+          'success'
+        );
+      } else if (searchParams.get('auth_required') === '1') {
+        showNotification(
+          'Please log in or sign up to access protected workspace pages and task features.',
+          'warning'
+        );
+      } else if (searchParams.get('no_account') === '1') {
+        showNotification(
+          'No account found for that email address. Please Sign Up below.',
+          'warning'
+        );
+      }
+    } catch {
+      // Ignore query parsing error
+    }
+
+    // 4. Protect Browser Back/Forward Cache (BFCache) after Logout
+    window.addEventListener('pageshow', () => {
+      loadAuthSessionFromStorage();
+      const routeNow = detectMultiPageRoute(
+        window.location.pathname,
+        document.body?.dataset?.page || '',
+        window.location.hash
+      );
+      if (routeNow.isProtected && !appState.isAuthenticated) {
+        window.location.replace('login.html?auth_required=1');
+      } else {
+        updateNavigationForAuthState();
       }
     });
 
@@ -3773,14 +4357,12 @@ if (typeof document !== 'undefined') {
       if (isHandlingPopState) return;
       const fromHash = parseRouteFromLocation(window.location.hash, window.location.search);
       if (!fromHash.page) return;
-      const alreadyOnTarget =
-        fromHash.page === appState.currentPage &&
-        (fromHash.page !== 'workspace' ||
-          !fromHash.view ||
-          fromHash.view === appState.currentView);
-      if (!alreadyOnTarget) {
-        navigateToPage(fromHash.page, fromHash.view, { replaceHistory: true });
-      }
+      navigateToPage(fromHash.page, fromHash.view, {
+        replaceHistory: true,
+        stayInDocument:
+          activeMultiPage.htmlFile === 'dashboard.html' &&
+          (fromHash.page === 'report' || fromHash.page === 'workspace'),
+      });
     });
 
     checkAndNotifyOverdueTasks();
@@ -3883,23 +4465,70 @@ if (typeof document !== 'undefined') {
     // Task Form Submission
     document.getElementById('taskForm')?.addEventListener('submit', handleTaskFormSubmit);
 
-    // Delegated Task Card Actions (Complete / Edit / Delete)
-    document.getElementById('tasksContainer')?.addEventListener('click', (e) => {
-      const actionBtn = e.target.closest('[data-action]');
-      if (!actionBtn) return;
+    // Delegated Task Card Actions (Complete / Edit / Delete) on Tasks Grid & Calendar Selected Day List
+    ['tasksContainer', 'selectedDayTasksList'].forEach((containerId) => {
+      document.getElementById(containerId)?.addEventListener('click', (e) => {
+        const actionBtn = e.target.closest('[data-action]');
+        if (!actionBtn) return;
 
-      if (!requireAuthForTaskAction('manage tasks')) return;
+        if (!requireAuthForTaskAction('manage tasks')) return;
 
-      const action = actionBtn.getAttribute('data-action');
-      const taskId = actionBtn.getAttribute('data-task-id');
-      if (!taskId) return;
+        const action = actionBtn.getAttribute('data-action');
+        const taskId = actionBtn.getAttribute('data-task-id');
+        if (!taskId) return;
 
-      if (action === 'toggle') {
-        toggleTaskCompletion(taskId);
-      } else if (action === 'edit') {
-        openEditTaskModal(taskId);
-      } else if (action === 'delete') {
-        promptDeleteTask(taskId);
+        if (action === 'toggle') {
+          toggleTaskCompletion(taskId);
+        } else if (action === 'edit') {
+          openEditTaskModal(taskId);
+        } else if (action === 'delete') {
+          promptDeleteTask(taskId);
+        }
+      });
+    });
+
+    // Academic Monthly Calendar Controls (calendar.html)
+    document.getElementById('calendarPrevMonthBtn')?.addEventListener('click', () => {
+      if (!requireAuthForTaskAction('browse your task calendar')) return;
+      const d = new Date(appState.calendarYear, appState.calendarMonth - 1, 1);
+      appState.calendarYear = d.getFullYear();
+      appState.calendarMonth = d.getMonth();
+      renderCalendarPage();
+    });
+
+    document.getElementById('calendarNextMonthBtn')?.addEventListener('click', () => {
+      if (!requireAuthForTaskAction('browse your task calendar')) return;
+      const d = new Date(appState.calendarYear, appState.calendarMonth + 1, 1);
+      appState.calendarYear = d.getFullYear();
+      appState.calendarMonth = d.getMonth();
+      renderCalendarPage();
+    });
+
+    document.getElementById('calendarTodayBtn')?.addEventListener('click', () => {
+      if (!requireAuthForTaskAction('browse your task calendar')) return;
+      const today = new Date();
+      appState.calendarYear = today.getFullYear();
+      appState.calendarMonth = today.getMonth();
+      appState.selectedCalendarDate = getLocalDateString(0, today);
+      renderCalendarPage();
+    });
+
+    document.getElementById('calendarDaysGrid')?.addEventListener('click', (e) => {
+      const cell = e.target.closest('[data-calendar-date]');
+      if (!cell) return;
+      const dateStr = cell.getAttribute('data-calendar-date');
+      if (dateStr) {
+        appState.selectedCalendarDate = dateStr;
+        renderCalendarPage();
+      }
+    });
+
+    document.getElementById('addTaskForSelectedDateBtn')?.addEventListener('click', () => {
+      if (!requireAuthForTaskAction('schedule a task on the calendar')) return;
+      openAddTaskModal();
+      const dateInput = document.getElementById('taskDueDateInput');
+      if (dateInput && appState.selectedCalendarDate) {
+        dateInput.value = appState.selectedCalendarDate;
       }
     });
 
@@ -4096,22 +4725,133 @@ if (typeof document !== 'undefined') {
     document.getElementById('topNavLogoutBtn')?.addEventListener('click', handleLogout);
     document.getElementById('sidebarLogoutBtn')?.addEventListener('click', handleLogout);
     document.getElementById('profileLogoutBtn')?.addEventListener('click', handleLogout);
+    document.getElementById('settingsLogoutBtn')?.addEventListener('click', handleLogout);
 
-    // Customizable Theme Switcher (Default, Light, Dark) in Header & Profile Preferences
+    // Customizable Theme Switcher (Default, Light, Dark) in Header, Profile & Settings
     document.querySelectorAll('[data-theme-option]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const selectedTheme = btn.getAttribute('data-theme-option') || 'default';
         applyTheme(selectedTheme, true);
+        renderSettingsPage();
       });
     });
 
     document.getElementById('profileThemeSelect')?.addEventListener('change', (e) => {
       const selectedTheme = e.target.value || 'default';
       applyTheme(selectedTheme, true);
+      renderSettingsPage();
     });
 
-    // User Profile Edit Form
+    document.getElementById('settingsSavePrefsBtn')?.addEventListener('click', () => {
+      if (!requireAuthForTaskAction('save workspace settings')) return;
+      const emailRemEl = document.getElementById('profileEmailRemindersSwitch');
+      const weeklyDigEl = document.getElementById('profileWeeklyDigestSwitch');
+      if (emailRemEl) appState.userProfile.emailReminders = Boolean(emailRemEl.checked);
+      if (weeklyDigEl) appState.userProfile.weeklyDigest = Boolean(weeklyDigEl.checked);
+      saveProfileToStorage();
+      showNotification('Workspace notification and reminder preferences saved.', 'success');
+    });
+
+    document.getElementById('settingsClearAllTasksBtn')?.addEventListener('click', () => {
+      if (!requireAuthForTaskAction('clear all tasks')) return;
+      appState.tasks = [];
+      saveTasksToStorage();
+      renderApp();
+      showNotification('Cleared all tasks in your workspace.', 'danger');
+    });
+
+    // User Profile Edit Form & Profile Picture Upload
     document.getElementById('profileEditForm')?.addEventListener('submit', handleProfileEditSubmit);
+
+    document.getElementById('uploadProfileAvatarBtn')?.addEventListener('click', () => {
+      if (!requireAuthForTaskAction('upload a profile picture')) return;
+      document.getElementById('profileAvatarFileInput')?.click();
+    });
+
+    document.getElementById('profileAvatarFileInput')?.addEventListener('change', (e) => {
+      if (!requireAuthForTaskAction('upload a profile picture')) return;
+      const file = e.target?.files?.[0];
+      if (!file) return;
+
+      if (!/^image\/(png|jpe?g|webp|gif)$/i.test(file.type)) {
+        showNotification('Please select a valid JPG, PNG, WebP, or GIF image file.', 'warning');
+        e.target.value = '';
+        return;
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        showNotification('Image file must be 5 MB or smaller.', 'warning');
+        e.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const rawDataUrl = typeof reader.result === 'string' ? reader.result : '';
+        const img = new Image();
+        img.onload = () => {
+          let finalDataUrl = rawDataUrl;
+          try {
+            const maxDim = 320;
+            let width = img.naturalWidth || maxDim;
+            let height = img.naturalHeight || maxDim;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+              ctx.drawImage(img, 0, 0, width, height);
+              const outMime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+              finalDataUrl = canvas.toDataURL(outMime, 0.88);
+            }
+          } catch {
+            finalDataUrl = rawDataUrl;
+          }
+
+          const check = validateProfileAvatarDataUrl(finalDataUrl);
+          if (!check.valid) {
+            showNotification(check.error || 'Invalid profile picture.', 'warning');
+            return;
+          }
+
+          appState.userProfile.avatarUrl = check.avatarUrl;
+          saveProfileToStorage();
+          renderProfilePage();
+          showNotification('Profile picture uploaded and saved to your account.', 'success');
+        };
+        img.onerror = () => {
+          const check = validateProfileAvatarDataUrl(rawDataUrl);
+          if (check.valid) {
+            appState.userProfile.avatarUrl = check.avatarUrl;
+            saveProfileToStorage();
+            renderProfilePage();
+            showNotification('Profile picture uploaded and saved to your account.', 'success');
+          } else {
+            showNotification('Could not read the selected image file.', 'warning');
+          }
+        };
+        img.src = rawDataUrl;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('resetProfileAvatarBtn')?.addEventListener('click', () => {
+      if (!requireAuthForTaskAction('reset your profile picture')) return;
+      appState.userProfile.avatarUrl = DEFAULT_PROFILE_AVATAR;
+      saveProfileToStorage();
+      renderProfilePage();
+      showNotification('Profile picture reset to default.', 'primary');
+    });
 
     // Customer Support Category Cards & Feedback Form
     document.querySelectorAll('[data-support-topic]').forEach((card) => {

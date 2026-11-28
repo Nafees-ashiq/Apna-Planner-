@@ -22,1783 +22,440 @@
     <!-- Bootstrap Icons CDN -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
 
-    <!-- Custom Application Stylesheet -->
+    <!-- Shared Application Stylesheet -->
     <link rel="stylesheet" href="css/style.css" />
   </head>
-  <body>
-    <div class="app-layout">
-      <!-- Sidebar Overlay for Mobile -->
-      <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+  <body class="public-page-body" data-page="landing">
+    <!-- ======================================================================
+         PUBLIC MULTI-PAGE HEADER (Strict 3-Zone Top Bar)
+         ====================================================================== -->
+    <header class="public-header">
+      <div class="public-header-inner">
+        <!-- Zone 1: Brand Lockup -->
+        <a href="index.html" class="brand-lockup" id="brandHomeLink">
+          <span class="brand-icon" aria-hidden="true">
+            <i class="bi bi-mortarboard-fill"></i>
+          </span>
+          <span class="brand-name">Apna Planner</span>
+        </a>
 
-      <!-- Left Navigation Sidebar -->
-      <aside id="appSidebar" class="app-sidebar" aria-label="Primary Sidebar Navigation">
-        <div class="sidebar-header">
-          <a href="#home" class="brand-lockup" id="brandHomeLink" data-nav-page="landing">
-            <span class="brand-icon" aria-hidden="true">
-              <i class="bi bi-mortarboard-fill"></i>
-            </span>
-            <span class="brand-name">Apna Planner</span>
-          </a>
-          <button type="button" class="btn-icon d-lg-none" id="closeSidebarBtn" aria-label="Close navigation menu">
-            <i class="bi bi-x-lg"></i>
-          </button>
+        <!-- Zone 2: Multi-Page Public & Authenticated Navigation -->
+        <nav class="public-nav-center d-none d-lg-flex" aria-label="Primary Site Navigation">
+          <a href="index.html" class="public-nav-link active" id="topNavLanding">Home</a>
+          <a href="features.html" class="public-nav-link" id="topNavFeatures">Features</a>
+          <a href="about.html" class="public-nav-link" id="topNavAbout">About</a>
+          <a href="support.html" class="public-nav-link" id="topNavSupport">Support</a>
+          <a href="dashboard.html" class="public-nav-link d-none" data-auth-visible="logged-in" id="topNavDashboard">Dashboard</a>
+          <a href="tasks.html" class="public-nav-link d-none" data-auth-visible="logged-in" id="topNavAllTasks">Tasks</a>
+          <a href="calendar.html" class="public-nav-link d-none" data-auth-visible="logged-in" id="topNavCalendar">Calendar</a>
+          <a href="profile.html" class="public-nav-link d-none" data-auth-visible="logged-in" id="topNavProfile">Profile</a>
+        </nav>
+
+        <!-- Zone 3: Theme Switcher & Auth Actions -->
+        <div class="public-header-actions">
+          <div class="theme-switcher-group d-none d-sm-inline-flex" id="headerThemeSwitcher" role="group" aria-label="Workspace Theme Switcher">
+            <button type="button" class="theme-switch-btn active" data-theme-option="default" id="themeBtnDefault" title="Default Theme" aria-pressed="true">
+              <i class="bi bi-palette"></i>
+              <span>Default</span>
+            </button>
+            <button type="button" class="theme-switch-btn" data-theme-option="light" id="themeBtnLight" title="Light Theme" aria-pressed="false">
+              <i class="bi bi-sun"></i>
+              <span>Light</span>
+            </button>
+            <button type="button" class="theme-switch-btn" data-theme-option="dark" id="themeBtnDark" title="Dark Theme" aria-pressed="false">
+              <i class="bi bi-moon-stars"></i>
+              <span>Dark</span>
+            </button>
+          </div>
+
+          <a href="login.html" class="btn btn-outline-secondary btn-sm px-3 fw-semibold" data-auth-visible="logged-out" id="topNavLogin">Login</a>
+          <a href="signup.html" class="btn btn-primary btn-sm px-3 fw-semibold" data-auth-visible="logged-out" id="topNavSignup">Sign Up</a>
+
+          <a href="dashboard.html" class="btn btn-primary btn-sm px-3 fw-semibold d-none" data-auth-visible="logged-in" id="topNavOpenWorkspace">Open Workspace</a>
+          <button type="button" class="btn btn-outline-danger btn-sm px-3 fw-semibold d-none" data-auth-visible="logged-in" id="topNavLogout">Logout</button>
         </div>
+      </div>
 
-        <div class="sidebar-body">
-          <!-- Primary Application Pages & Views Navigation -->
-          <div class="nav-section">
-            <p class="nav-section-title">Main Menu</p>
-            <nav class="sidebar-nav" aria-label="Primary Navigation">
-              <button type="button" class="sidebar-link active" data-nav-page="landing" id="navPageLanding">
-                <span class="sidebar-link-main">
-                  <i class="bi bi-house-door"></i>
-                  <span>Home</span>
-                </span>
-              </button>
-              <button type="button" class="sidebar-link d-none" data-view="dashboard" data-auth-visible="logged-in" id="navViewDashboard">
-                <span class="sidebar-link-main">
-                  <i class="bi bi-grid-1x2"></i>
-                  <span>Dashboard</span>
-                </span>
-                <span class="sidebar-count tabular-nums" id="navCountDashboard">0</span>
-              </button>
-              <button type="button" class="sidebar-link d-none" data-view="all" data-auth-visible="logged-in" id="navViewAll">
-                <span class="sidebar-link-main">
-                  <i class="bi bi-list-task"></i>
-                  <span>All Tasks</span>
-                </span>
-                <span class="sidebar-count tabular-nums" id="navCountAll">0</span>
-              </button>
-              <button type="button" class="sidebar-link d-none" data-view="today" data-auth-visible="logged-in" id="navViewToday">
-                <span class="sidebar-link-main">
-                  <i class="bi bi-calendar-check"></i>
-                  <span>Today's Tasks</span>
-                </span>
-                <span class="sidebar-count tabular-nums" id="navCountToday">0</span>
-              </button>
-              <button type="button" class="sidebar-link d-none" data-view="upcoming" data-auth-visible="logged-in" id="navViewUpcoming">
-                <span class="sidebar-link-main">
-                  <i class="bi bi-calendar-event"></i>
-                  <span>Upcoming</span>
-                </span>
-                <span class="sidebar-count tabular-nums" id="navCountUpcoming">0</span>
-              </button>
-              <button type="button" class="sidebar-link d-none" data-view="completed" data-auth-visible="logged-in" id="navViewCompleted">
-                <span class="sidebar-link-main">
-                  <i class="bi bi-check2-circle"></i>
-                  <span>Completed</span>
-                </span>
-                <span class="sidebar-count tabular-nums" id="navCountCompleted">0</span>
-              </button>
-              <button type="button" class="sidebar-link d-none" data-nav-page="report" data-auth-visible="logged-in" id="navPageReport">
-                <span class="sidebar-link-main">
-                  <i class="bi bi-file-earmark-pdf"></i>
-                  <span>Schedule Report / PDF</span>
-                </span>
-              </button>
-            </nav>
-          </div>
+      <!-- Mobile Quick Links Bar -->
+      <div class="d-flex d-lg-none border-top px-3 py-2 gap-2 overflow-auto bg-body">
+        <a href="index.html" class="public-nav-link active py-1 px-2">Home</a>
+        <a href="features.html" class="public-nav-link py-1 px-2">Features</a>
+        <a href="about.html" class="public-nav-link py-1 px-2">About</a>
+        <a href="support.html" class="public-nav-link py-1 px-2">Support</a>
+        <a href="dashboard.html" class="public-nav-link py-1 px-2 d-none" data-auth-visible="logged-in">Dashboard</a>
+        <a href="profile.html" class="public-nav-link py-1 px-2 d-none" data-auth-visible="logged-in">Profile</a>
+      </div>
+    </header>
 
-          <!-- Account, Profile, About & Support Pages -->
-          <div class="nav-section">
-            <p class="nav-section-title">Account &amp; Portal</p>
-            <nav class="sidebar-nav" aria-label="Account and Info Navigation">
-              <button type="button" class="sidebar-link d-none" data-nav-page="profile" data-auth-visible="logged-in" id="navPageProfile">
-                <span class="sidebar-link-main">
-                  <i class="bi bi-person-badge"></i>
-                  <span>Profile</span>
-                </span>
-              </button>
-              <button type="button" class="sidebar-link" data-nav-page="about" id="navPageAbout">
-                <span class="sidebar-link-main">
-                  <i class="bi bi-info-circle"></i>
-                  <span>About</span>
-                </span>
-              </button>
-              <button type="button" class="sidebar-link" data-nav-page="support" id="navPageSupport">
-                <span class="sidebar-link-main">
-                  <i class="bi bi-headset"></i>
-                  <span>Support</span>
-                </span>
-              </button>
-              <button type="button" class="sidebar-link" data-nav-page="login" data-auth-visible="logged-out" id="navPageLogin">
-                <span class="sidebar-link-main">
-                  <i class="bi bi-box-arrow-in-right"></i>
-                  <span>Login</span>
-                </span>
-              </button>
-              <button type="button" class="sidebar-link" data-nav-page="signup" data-auth-visible="logged-out" id="navPageSignup">
-                <span class="sidebar-link-main">
-                  <i class="bi bi-person-plus"></i>
-                  <span>Sign Up</span>
-                </span>
-              </button>
-              <button type="button" class="sidebar-link text-danger d-none" data-auth-visible="logged-in" id="sidebarLogoutBtn">
-                <span class="sidebar-link-main">
-                  <i class="bi bi-box-arrow-right"></i>
-                  <span>Logout</span>
-                </span>
-              </button>
-            </nav>
-          </div>
+    <main class="public-main" id="pageLanding">
+      <!-- ====================================================================
+           SECTION 1: HERO SECTION
+           ==================================================================== -->
+      <section class="public-hero-section" aria-label="Apna Planner Hero">
+        <div class="public-container">
+          <div class="row g-4 align-items-center">
+            <div class="col-12 col-lg-6">
+              <p class="section-kicker mb-2">University Academic Task &amp; Semester Workspace</p>
+              <h1 class="public-hero-title mb-3">Plan Smarter. Deliver Every Course Milestone On Time.</h1>
+              <p class="public-hero-subtitle mb-4">
+                Apna Planner organizes your university lectures, lab reports, final year project sprints, and examination timetables in a structured, distraction-free workspace built for software engineering and university students.
+              </p>
 
-          <!-- Academic Categories Quick Filter -->
-          <div class="nav-section d-none" id="sidebarCategoriesSection" data-auth-visible="logged-in">
-            <div class="d-flex align-items-center justify-content-between mb-2 px-2">
-              <p class="nav-section-title mb-0 px-0">Categories</p>
-              <button type="button" class="btn-text-reset d-none" id="clearSidebarCatBtn" aria-label="Show all categories">
-                Reset
-              </button>
+              <div class="d-flex flex-wrap align-items-center gap-3">
+                <a href="signup.html" class="btn btn-primary btn-lg px-4 fw-semibold" data-auth-visible="logged-out" id="heroGetStartedBtn">
+                  <span>Create Student Account</span>
+                  <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+                <a href="login.html" class="btn btn-outline-secondary btn-lg px-4 fw-semibold" data-auth-visible="logged-out" id="heroLoginBtn">
+                  <span>Login to Workspace</span>
+                </a>
+                <a href="dashboard.html" class="btn btn-primary btn-lg px-4 fw-semibold d-none" data-auth-visible="logged-in">
+                  <span>Go to Dashboard</span>
+                  <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+                <a href="features.html" class="btn btn-link text-decoration-none fw-semibold text-primary px-2">
+                  <span>Explore Features &rarr;</span>
+                </a>
+              </div>
             </div>
-            <nav class="sidebar-nav" aria-label="Task Categories">
-              <button type="button" class="sidebar-link category-nav-btn" data-category="University">
-                <span class="sidebar-link-main">
-                  <i class="bi bi-building"></i>
-                  <span>University</span>
-                </span>
-                <span class="sidebar-count tabular-nums" id="catCountUniversity">0</span>
-              </button>
-              <button type="button" class="sidebar-link category-nav-btn" data-category="Assignments">
-                <span class="sidebar-link-main">
-                  <i class="bi bi-journal-text"></i>
-                  <span>Assignments</span>
-                </span>
-                <span class="sidebar-count tabular-nums" id="catCountAssignments">0</span>
-              </button>
-              <button type="button" class="sidebar-link category-nav-btn" data-category="Projects">
-                <span class="sidebar-link-main">
-                  <i class="bi bi-kanban"></i>
-                  <span>Projects</span>
-                </span>
-                <span class="sidebar-count tabular-nums" id="catCountProjects">0</span>
-              </button>
-              <button type="button" class="sidebar-link category-nav-btn" data-category="Exams">
-                <span class="sidebar-link-main">
-                  <i class="bi bi-pencil-square"></i>
-                  <span>Exams</span>
-                </span>
-                <span class="sidebar-count tabular-nums" id="catCountExams">0</span>
-              </button>
-              <button type="button" class="sidebar-link category-nav-btn" data-category="Personal">
-                <span class="sidebar-link-main">
-                  <i class="bi bi-person"></i>
-                  <span>Personal</span>
-                </span>
-                <span class="sidebar-count tabular-nums" id="catCountPersonal">0</span>
-              </button>
-            </nav>
-          </div>
-        </div>
 
-        <!-- Sidebar Footer: Semester Progress & Project Guide -->
-        <div class="sidebar-footer d-none" id="sidebarFooterSection" data-auth-visible="logged-in">
-          <div class="semester-progress-box">
-            <div class="d-flex justify-content-between align-items-center mb-1">
-              <span class="progress-label">Completion Rate</span>
-              <span class="progress-value tabular-nums" id="sidebarCompletionRate">0%</span>
-            </div>
-            <div class="progress custom-progress" role="progressbar" aria-label="Overall task completion progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="sidebarProgressBarWrapper">
-              <div class="progress-bar" id="sidebarProgressBar" style="width: 0%"></div>
-            </div>
-          </div>
-
-          <div class="sidebar-footer-actions">
-            <button type="button" class="btn-sidebar-util" id="sidebarOpenChatBtn">
-              <i class="bi bi-chat-dots text-primary"></i>
-              <span>Academic AI Assistant</span>
-            </button>
-            <button type="button" class="btn-sidebar-util" id="openGuideModalBtn" data-bs-toggle="modal" data-bs-target="#projectGuideModal">
-              <i class="bi bi-code-square"></i>
-              <span>Project &amp; Viva Guide</span>
-            </button>
-            <button type="button" class="btn-sidebar-util" id="resetSampleDataBtn" title="Restore sample university tasks">
-              <i class="bi bi-arrow-counterclockwise"></i>
-              <span>Reset Demo Tasks</span>
-            </button>
-            <div class="d-flex gap-1 pt-1">
-              <button type="button" class="btn-sidebar-util flex-fill justify-content-center" id="sidebarExportJsonBtn" title="Export tasks to JSON backup file">
-                <i class="bi bi-download"></i>
-                <span>Export JSON</span>
-              </button>
-              <button type="button" class="btn-sidebar-util flex-fill justify-content-center" id="sidebarImportJsonBtn" title="Import tasks from JSON backup file">
-                <i class="bi bi-upload"></i>
-                <span>Import JSON</span>
-              </button>
+            <div class="col-12 col-lg-6">
+              <div class="hero-image-frame">
+                <img
+                  src="/src/assets/images/hero_student_productivity_1795778677752.jpg"
+                  alt="University student organizing semester assignments and software engineering coursework on a laptop"
+                  class="hero-img"
+                  referrerpolicy="no-referrer"
+                />
+              </div>
             </div>
           </div>
         </div>
-      </aside>
+      </section>
 
-      <!-- Main Workspace Column -->
-      <div class="app-main">
-        <!-- Top Header Bar (Strict 3-Zone Top Bar Contract) -->
-        <header class="app-header">
-          <!-- Zone 1: Left Breadcrumb / Title -->
-          <div class="header-left">
-            <button type="button" class="btn-icon d-lg-none" id="openSidebarBtn" aria-label="Open navigation menu">
-              <i class="bi bi-list"></i>
-            </button>
-            <div class="header-breadcrumb">
-              <span class="breadcrumb-root" id="headerSubLabel">BS Software Engineering</span>
-              <span class="breadcrumb-sep" aria-hidden="true">/</span>
-              <h1 class="current-view-title" id="currentViewTitle">Home</h1>
+      <!-- ====================================================================
+           SECTION 2: PRODUCT FEATURES
+           ==================================================================== -->
+      <section class="public-section-band band-canvas" aria-label="Product Features">
+        <div class="public-container">
+          <div class="d-flex flex-column flex-lg-row align-items-lg-end justify-content-between mb-4">
+            <div>
+              <p class="section-kicker mb-1">01. Product Features</p>
+              <h2 class="public-section-title mb-1">Engineered Around Your University Syllabus</h2>
+              <p class="public-section-desc">
+                Every view in Apna Planner is purpose-built for managing semester deliverables without visual clutter.
+              </p>
+            </div>
+            <div class="mt-3 mt-lg-0">
+              <a href="features.html" class="btn btn-outline-primary btn-sm px-3 fw-semibold">
+                <span>View Complete Feature Directory</span>
+                <i class="bi bi-arrow-right ms-1"></i>
+              </a>
             </div>
           </div>
 
-          <!-- Zone 2: Concise Top Nav Links -->
-          <nav class="header-top-nav d-none d-xl-flex" aria-label="Top Workspace Navigation">
-            <button type="button" class="top-nav-link active" data-nav-page="landing" id="topNavLanding">Home</button>
-            <button type="button" class="top-nav-link d-none" data-view="dashboard" data-auth-visible="logged-in" id="topNavDashboard">Dashboard</button>
-            <button type="button" class="top-nav-link d-none" data-view="all" data-auth-visible="logged-in" id="topNavAllTasks">All Tasks</button>
-            <button type="button" class="top-nav-link d-none" data-nav-page="report" data-auth-visible="logged-in" id="topNavReport">Report / PDF</button>
-            <button type="button" class="top-nav-link d-none" data-nav-page="profile" data-auth-visible="logged-in" id="topNavProfile">Profile</button>
-            <button type="button" class="top-nav-link" data-nav-page="about" id="topNavAbout">About</button>
-            <button type="button" class="top-nav-link" data-nav-page="support" id="topNavSupport">Support</button>
-            <button type="button" class="top-nav-link" data-nav-page="login" data-auth-visible="logged-out" id="topNavLogin">Login</button>
-            <button type="button" class="top-nav-link" data-nav-page="signup" data-auth-visible="logged-out" id="topNavSignup">Sign Up</button>
-            <button type="button" class="top-nav-link text-danger d-none" data-auth-visible="logged-in" id="topNavLogout">Logout</button>
-          </nav>
-
-          <!-- Zone 3: Theme Switcher & Primary Action -->
-          <div class="header-right">
-            <div class="theme-switcher-group" id="headerThemeSwitcher" role="group" aria-label="Workspace Theme Switcher">
-              <button
-                type="button"
-                class="theme-switch-btn active"
-                data-theme-option="default"
-                id="themeBtnDefault"
-                title="Default Theme (Academic Blue & Slate)"
-                aria-pressed="true"
-              >
-                <i class="bi bi-palette"></i>
-                <span>Default</span>
-              </button>
-              <button
-                type="button"
-                class="theme-switch-btn"
-                data-theme-option="light"
-                id="themeBtnLight"
-                title="Light Theme (Crisp Daylight Paper)"
-                aria-pressed="false"
-              >
-                <i class="bi bi-sun"></i>
-                <span>Light</span>
-              </button>
-              <button
-                type="button"
-                class="theme-switch-btn"
-                data-theme-option="dark"
-                id="themeBtnDark"
-                title="Dark Theme (Midnight Slate)"
-                aria-pressed="false"
-              >
-                <i class="bi bi-moon-stars"></i>
-                <span>Dark</span>
-              </button>
-            </div>
-            <span class="current-date-label d-none d-xxl-inline-block tabular-nums" id="currentDateDisplay"></span>
-            <button type="button" class="btn btn-primary btn-add-task" id="openAddTaskModalBtn">
-              <i class="bi bi-plus-lg"></i>
-              <span>Add Task</span>
-            </button>
-          </div>
-        </header>
-
-        <!-- Main Scrollable Viewport -->
-        <main class="app-content">
-          <!-- ================================================================
-               PAGE 1: EXISTING TASK DASHBOARD & TASK VIEWS (PRESERVED)
-               ================================================================ -->
-          <div id="pageWorkspace" class="content-container page-view d-none">
-            <!-- Statistics Summary Strip -->
-            <section class="stats-section" aria-label="Task Statistics">
-              <div class="stats-grid">
-                <!-- Total Tasks -->
-                <article class="stat-card" id="statCardTotal">
-                  <div class="stat-header">
-                    <span class="stat-label">Total Tasks</span>
-                    <span class="stat-icon stat-icon-blue" aria-hidden="true">
-                      <i class="bi bi-layers"></i>
-                    </span>
-                  </div>
-                  <div class="stat-value tabular-nums" id="statTotalCount">0</div>
-                  <p class="stat-caption" id="statTotalCaption">All scheduled academic tasks</p>
-                </article>
-
-                <!-- Completed Tasks -->
-                <article class="stat-card" id="statCardCompleted">
-                  <div class="stat-header">
-                    <span class="stat-label">Completed</span>
-                    <span class="stat-icon stat-icon-green" aria-hidden="true">
-                      <i class="bi bi-check2-all"></i>
-                    </span>
-                  </div>
-                  <div class="stat-value tabular-nums" id="statCompletedCount">0</div>
-                  <p class="stat-caption" id="statCompletedCaption">Finished &amp; submitted</p>
-                </article>
-
-                <!-- Pending Tasks -->
-                <article class="stat-card" id="statCardPending">
-                  <div class="stat-header">
-                    <span class="stat-label">Pending</span>
-                    <span class="stat-icon stat-icon-amber" aria-hidden="true">
-                      <i class="bi bi-hourglass-split"></i>
-                    </span>
-                  </div>
-                  <div class="stat-value tabular-nums" id="statPendingCount">0</div>
-                  <p class="stat-caption" id="statPendingCaption">Active work in progress</p>
-                </article>
-
-                <!-- Overdue Tasks -->
-                <article class="stat-card" id="statCardOverdue">
-                  <div class="stat-header">
-                    <span class="stat-label">Overdue</span>
-                    <span class="stat-icon stat-icon-red" aria-hidden="true">
-                      <i class="bi bi-exclamation-triangle"></i>
-                    </span>
-                  </div>
-                  <div class="stat-value tabular-nums" id="statOverdueCount">0</div>
-                  <p class="stat-caption" id="statOverdueCaption">Past due deadline</p>
-                </article>
-              </div>
-
-              <!-- D3.js Interactive Task Distribution Visualizations (Priority & Category) -->
-              <div class="d3-charts-grid mt-3" id="dashboardD3ChartsRow">
-                <!-- D3 Priority Distribution Donut Chart -->
-                <article class="surface-card d3-chart-card" aria-label="Task Distribution by Priority Chart">
-                  <div class="surface-card-header mb-2">
-                    <div>
-                      <h2 class="surface-title">Tasks by Priority (D3.js)</h2>
-                      <p class="surface-subtitle">Proportional breakdown across High, Medium, and Low priority levels</p>
-                    </div>
-                  </div>
-                  <div class="d3-priority-layout">
-                    <div id="d3PriorityChartContainer" class="d3-donut-container" data-testid="d3-priority-chart"></div>
-                    <div id="d3PriorityLegendContainer" class="d3-legend-list"></div>
-                  </div>
-                </article>
-
-                <!-- D3 Category Distribution Grouped Bar Chart -->
-                <article class="surface-card d3-chart-card" aria-label="Task Distribution by Category Chart">
-                  <div class="surface-card-header mb-2">
-                    <div>
-                      <h2 class="surface-title">Tasks by Category (D3.js)</h2>
-                      <p class="surface-subtitle">Completed vs. pending tasks across university categories</p>
-                    </div>
-                    <div class="d3-inline-legend small text-secondary">
-                      <span class="d3-legend-swatch swatch-completed"></span><span>Completed</span>
-                      <span class="meta-sep">·</span>
-                      <span class="d3-legend-swatch swatch-pending"></span><span>Pending</span>
-                    </div>
-                  </div>
-                  <div id="d3CategoryChartContainer" class="d3-bar-container" data-testid="d3-category-chart"></div>
-                </article>
-              </div>
-            </section>
-
-            <!-- Dashboard Overview Insights (Visible only in Dashboard View) -->
-            <section id="dashboardInsightsSection" class="insights-section" aria-label="Academic Workload Breakdown">
-              <div class="insights-grid">
-                <!-- Category Distribution Breakdown -->
-                <div class="surface-card">
-                  <div class="surface-card-header">
-                    <div>
-                      <h2 class="surface-title">Category Workload</h2>
-                      <p class="surface-subtitle">Pending vs completed tasks across university areas</p>
-                    </div>
-                  </div>
-                  <div class="category-breakdown-list" id="categoryBreakdownList">
-                    <!-- Rendered dynamically via js/app.js -->
-                  </div>
-                </div>
-
-                <!-- Priority & Deadline Focus -->
-                <div class="surface-card">
-                  <div class="surface-card-header">
-                    <div>
-                      <h2 class="surface-title">Urgent Deadlines &amp; Priority</h2>
-                      <p class="surface-subtitle">Immediate attention items due soon or overdue</p>
-                    </div>
-                  </div>
-                  <div class="urgent-focus-list" id="urgentFocusList">
-                    <!-- Rendered dynamically via js/app.js -->
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            <!-- Search, Filter, and Sort Control Bar -->
-            <section class="controls-section" aria-label="Search, Filter, and Sort Controls">
-              <div class="surface-card controls-card">
-                <div class="row g-3 align-items-center">
-                  <!-- Search Input -->
-                  <div class="col-12 col-lg-4">
-                    <label for="searchTaskInput" class="visually-hidden">Search tasks by title or description</label>
-                    <div class="search-input-group">
-                      <i class="bi bi-search search-icon" aria-hidden="true"></i>
-                      <input
-                        type="search"
-                        id="searchTaskInput"
-                        class="form-control custom-input search-control"
-                        placeholder="Search tasks, courses, or topics..."
-                        autocomplete="off"
-                      />
-                    </div>
-                  </div>
-
-                  <!-- Category Filter -->
-                  <div class="col-6 col-sm-4 col-lg-3">
-                    <label for="filterCategorySelect" class="visually-hidden">Filter by Category</label>
-                    <select id="filterCategorySelect" class="form-select custom-select" aria-label="Filter by Category">
-                      <option value="All">All Categories</option>
-                      <option value="University">University</option>
-                      <option value="Assignments">Assignments</option>
-                      <option value="Projects">Projects</option>
-                      <option value="Exams">Exams</option>
-                      <option value="Personal">Personal</option>
-                    </select>
-                  </div>
-
-                  <!-- Priority Filter -->
-                  <div class="col-6 col-sm-4 col-lg-2">
-                    <label for="filterPrioritySelect" class="visually-hidden">Filter by Priority</label>
-                    <select id="filterPrioritySelect" class="form-select custom-select" aria-label="Filter by Priority">
-                      <option value="All">All Priorities</option>
-                      <option value="High">High Priority</option>
-                      <option value="Medium">Medium Priority</option>
-                      <option value="Low">Low Priority</option>
-                    </select>
-                  </div>
-
-                  <!-- Sort By Dropdown -->
-                  <div class="col-12 col-sm-4 col-lg-3">
-                    <label for="sortTasksSelect" class="visually-hidden">Sort Tasks</label>
-                    <select id="sortTasksSelect" class="form-select custom-select" aria-label="Sort Tasks">
-                      <option value="dueDateAsc">Sort: Due Date (Earliest)</option>
-                      <option value="dueDateDesc">Sort: Due Date (Latest)</option>
-                      <option value="priorityDesc">Sort: Priority (High to Low)</option>
-                      <option value="priorityAsc">Sort: Priority (Low to High)</option>
-                      <option value="titleAsc">Sort: Title (A - Z)</option>
-                      <option value="newest">Sort: Recently Added</option>
-                    </select>
-                  </div>
-                </div>
-
-                <!-- Active Filter Summary Bar -->
-                <div class="active-filters-bar d-none" id="activeFiltersBar">
-                  <span class="active-filters-text" id="activeFiltersText">Showing filtered results</span>
-                  <button type="button" class="btn-clear-filters" id="clearAllFiltersBtn">
-                    <i class="bi bi-x-circle"></i>
-                    <span>Clear filters</span>
-                  </button>
-                </div>
-              </div>
-            </section>
-
-            <!-- Tasks List Section -->
-            <section class="tasks-section" aria-label="Tasks List">
-              <div class="tasks-section-header">
-                <div class="d-flex align-items-baseline gap-2">
-                  <h2 class="section-heading" id="taskListHeading">Recent &amp; Upcoming Tasks</h2>
-                  <span class="task-result-count tabular-nums" id="taskResultCount">0 tasks</span>
-                </div>
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                  <button type="button" class="btn-backup-action" data-nav-page="report" id="openReportViewBtn" title="Open printable semester schedule and PDF report view">
-                    <i class="bi bi-file-earmark-pdf"></i>
-                    <span>Schedule Report / PDF</span>
-                  </button>
-                  <button type="button" class="btn-backup-action" id="exportTasksJsonBtn" title="Download offline JSON backup of all tasks">
-                    <i class="bi bi-download"></i>
-                    <span>Export JSON</span>
-                  </button>
-                  <button type="button" class="btn-backup-action" id="importTasksJsonBtn" title="Restore tasks from a JSON backup file">
-                    <i class="bi bi-upload"></i>
-                    <span>Import JSON</span>
-                  </button>
-                  <input
-                    type="file"
-                    id="importTasksFileInput"
-                    class="d-none"
-                    accept=".json,application/json"
-                    aria-label="Upload tasks JSON backup file"
-                  />
-                  <button type="button" class="btn-text-action d-none" id="clearCompletedBtn">
-                    <i class="bi bi-trash3"></i>
-                    <span>Clear Completed</span>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Task Cards Container -->
-              <div id="tasksContainer" class="tasks-grid" role="list">
-                <!-- Populated dynamically by js/app.js -->
-              </div>
-
-              <!-- Empty State Container -->
-              <div id="emptyStateContainer" class="empty-state surface-card d-none">
-                <div class="empty-state-icon" aria-hidden="true">
-                  <i class="bi bi-clipboard2-check"></i>
-                </div>
-                <h3 class="empty-state-title" id="emptyStateTitle">No tasks found</h3>
-                <p class="empty-state-desc" id="emptyStateDesc">
-                  You don't have any tasks matching the current view or filter criteria.
-                </p>
-                <div class="empty-state-actions">
-                  <button type="button" class="btn btn-primary" id="emptyStateAddBtn">
-                    <i class="bi bi-plus-lg"></i>
-                    <span>Create New Task</span>
-                  </button>
-                  <button type="button" class="btn btn-outline-secondary d-none" id="emptyStateResetFilterBtn">
-                    <span>Reset Filters</span>
-                  </button>
-                </div>
-              </div>
-            </section>
-          </div>
-
-          <!-- ================================================================
-               PAGE 2: LANDING PAGE ("Plan Smarter. Achieve More.")
-               ================================================================ -->
-          <div id="pageLanding" class="content-container page-view">
-            <!-- Hero Split Section -->
-            <section class="surface-card hero-card" aria-label="Apna Planner Hero">
-              <div class="row g-4 align-items-stretch">
-                <div class="col-12 col-lg-6 d-flex flex-column justify-content-center">
-                  <p class="section-kicker mb-2">University Academic Workspace · BS Software Engineering</p>
-                  <h2 class="hero-headline mb-3">Plan Smarter. Achieve More.</h2>
-                  <p class="hero-lead mb-4">
-                    Apna Planner brings your university lectures, lab assignments, semester projects, and mid-term exam schedules into one organized workspace designed specifically for university students.
-                  </p>
-                  <div class="d-flex flex-wrap align-items-center gap-3">
-                    <button type="button" class="btn btn-primary btn-lg px-4 fw-semibold" id="heroGetStartedBtn">
-                      <span>Get Started</span>
-                      <i class="bi bi-arrow-right ms-1"></i>
-                    </button>
-                    <button type="button" class="btn btn-outline-secondary btn-lg px-4 fw-semibold" id="heroLoginBtn">
-                      <span>Login</span>
-                    </button>
-                    <button type="button" class="btn btn-link text-decoration-none fw-semibold text-primary px-2" id="heroOpenDashboardBtn">
-                      <span>Explore Dashboard &rarr;</span>
-                    </button>
-                  </div>
-                </div>
-                <div class="col-12 col-lg-6">
-                  <div class="hero-image-frame h-100">
-                    <img
-                      src="/src/assets/images/hero_student_productivity_1795778677752.jpg"
-                      alt="University student organizing semester assignments and projects on a laptop in the campus library"
-                      class="hero-img"
-                      referrerpolicy="no-referrer"
-                    />
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            <!-- Feature Highlights Bento Grid -->
-            <section class="landing-features-section" aria-label="Core Features">
-              <div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between mb-3">
+          <div class="row g-3">
+            <div class="col-12 col-md-6 col-lg-4">
+              <article class="surface-card h-100 d-flex flex-column justify-content-between">
                 <div>
-                  <p class="section-kicker mb-1">01. Core Capabilities</p>
-                  <h2 class="section-heading fs-4">Built Around Your Semester Syllabus</h2>
-                </div>
-                <p class="text-secondary small mb-0">
-                  Structured categories, real-time statistics, and hybrid Local + Cloud persistence.
-                </p>
-              </div>
-
-              <div class="row g-3">
-                <div class="col-12 col-lg-7">
-                  <div class="surface-card h-100 d-flex flex-column justify-content-between">
-                    <div>
-                      <div class="feature-icon-box stat-icon-blue mb-3">
-                        <i class="bi bi-kanban"></i>
-                      </div>
-                      <h3 class="h5 fw-bold text-dark mb-2">01. Academic Category &amp; Priority Tracking</h3>
-                      <p class="text-secondary small mb-3">
-                        Organize every deliverable across five university-focused domains: University, Assignments, Projects, Exams, and Personal tasks. Filter immediately by High, Medium, or Low priority so critical lab submissions never slip past deadline.
-                      </p>
-                    </div>
-                    <div class="task-meta-line pt-2 border-top">
-                      <span class="meta-category">5 Academic Categories</span>
-                      <span class="meta-sep">·</span>
-                      <span>3 Priority Tiers</span>
-                      <span class="meta-sep">·</span>
-                      <span>Instant Search &amp; Sort</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="col-12 col-lg-5">
-                  <div class="surface-card h-100 d-flex flex-column justify-content-between">
-                    <div>
-                      <div class="feature-icon-box stat-icon-green mb-3">
-                        <i class="bi bi-graph-up-arrow"></i>
-                      </div>
-                      <h3 class="h5 fw-bold text-dark mb-2">02. Live Workload Analytics</h3>
-                      <p class="text-secondary small mb-3">
-                        Track your semester completion rate at a glance with automatic counters for Total, Completed, Pending, and Overdue tasks alongside per-category progress bars.
-                      </p>
-                    </div>
-                    <div class="task-meta-line pt-2 border-top">
-                      <span class="meta-status-completed">Real-Time Calculations</span>
-                      <span class="meta-sep">·</span>
-                      <span>Overdue Alerts</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="col-12 col-lg-5">
-                  <div class="surface-card h-100 d-flex flex-column justify-content-between">
-                    <div>
-                      <div class="feature-icon-box stat-icon-amber mb-3">
-                        <i class="bi bi-cloud-check"></i>
-                      </div>
-                      <h3 class="h5 fw-bold text-dark mb-2">03. Local Storage &amp; Cloud Database</h3>
-                      <p class="text-secondary small mb-3">
-                        Every task and student profile saves automatically to browser Local Storage for zero-latency offline access and syncs with Firebase Firestore and our Express backend API.
-                      </p>
-                    </div>
-                    <div class="task-meta-line pt-2 border-top">
-                      <span>Instant Offline Persistence</span>
-                      <span class="meta-sep">·</span>
-                      <span>Firestore Sync</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="col-12 col-lg-7">
-                  <div class="surface-card h-100 d-flex flex-column justify-content-between">
-                    <div>
-                      <div class="feature-icon-box stat-icon-blue mb-3">
-                        <i class="bi bi-person-check"></i>
-                      </div>
-                      <h3 class="h5 fw-bold text-dark mb-2">04. Student Profile &amp; Dedicated Support Center</h3>
-                      <p class="text-secondary small mb-3">
-                        Maintain your university profile—including department, current semester, and registration roll number—and access built-in FAQs, viva documentation, and support ticket tracking.
-                      </p>
-                    </div>
-                    <div class="d-flex flex-wrap gap-2 pt-2 border-top">
-                      <button type="button" class="btn btn-sm btn-outline-primary" data-nav-page="profile">View Student Profile</button>
-                      <button type="button" class="btn btn-sm btn-outline-secondary" data-nav-page="about">About the Project</button>
-                      <button type="button" class="btn btn-sm btn-outline-secondary" data-nav-page="support">Customer Support</button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-          </div>
-
-          <!-- ================================================================
-               PAGE 3: SIGN UP (REGISTRATION PAGE)
-               ================================================================ -->
-          <div id="pageSignup" class="content-container page-view d-none">
-            <div class="row justify-content-center">
-              <div class="col-12 col-md-9 col-lg-6">
-                <div class="surface-card auth-card">
-                  <div class="mb-4">
-                    <p class="section-kicker mb-1">Student Registration</p>
-                    <h2 class="h4 fw-bold text-dark mb-1">Create Your Apna Planner Account</h2>
-                    <p class="text-secondary small mb-0">
-                      Register with your university details to manage assignments, exams, and semester projects.
-                    </p>
-                  </div>
-
-                  <form id="signupForm" novalidate>
-                    <div class="mb-3">
-                      <label for="signupNameInput" class="form-label">Full Name <span class="text-danger">*</span></label>
-                      <input
-                        type="text"
-                        id="signupNameInput"
-                        class="form-control custom-input"
-                        placeholder="e.g., Ayesha Khan"
-                        required
-                      />
-                      <div class="invalid-feedback" id="signupNameError">Please enter your full name (at least 2 characters).</div>
-                    </div>
-
-                    <div class="mb-3">
-                      <label for="signupEmailInput" class="form-label">University Email Address <span class="text-danger">*</span></label>
-                      <input
-                        type="email"
-                        id="signupEmailInput"
-                        class="form-control custom-input"
-                        placeholder="e.g., student@apnaplanner.edu.pk"
-                        required
-                      />
-                      <div class="invalid-feedback" id="signupEmailError">Please enter a valid email address.</div>
-                    </div>
-
-                    <div class="row g-3 mb-3">
-                      <div class="col-12 col-sm-6">
-                        <label for="signupDepartmentInput" class="form-label">Degree / Department</label>
-                        <input
-                          type="text"
-                          id="signupDepartmentInput"
-                          class="form-control custom-input"
-                          value="BS Software Engineering"
-                          placeholder="BS Software Engineering"
-                        />
-                      </div>
-                      <div class="col-12 col-sm-6">
-                        <label for="signupSemesterInput" class="form-label">Current Semester</label>
-                        <select id="signupSemesterInput" class="form-select custom-select">
-                          <option value="1st Semester">1st Semester</option>
-                          <option value="2nd Semester">2nd Semester</option>
-                          <option value="3rd Semester">3rd Semester</option>
-                          <option value="4th Semester">4th Semester</option>
-                          <option value="5th Semester">5th Semester</option>
-                          <option value="6th Semester" selected>6th Semester</option>
-                          <option value="7th Semester">7th Semester</option>
-                          <option value="8th Semester">8th Semester</option>
-                        </select>
-                      </div>
-                    </div>
-
-                    <div class="row g-3 mb-3">
-                      <div class="col-12 col-sm-6">
-                        <label for="signupPasswordInput" class="form-label">Password <span class="text-danger">*</span></label>
-                        <input
-                          type="password"
-                          id="signupPasswordInput"
-                          class="form-control custom-input"
-                          placeholder="At least 6 characters"
-                          required
-                        />
-                        <div class="invalid-feedback" id="signupPasswordError">Password must be at least 6 characters long.</div>
-                      </div>
-
-                      <div class="col-12 col-sm-6">
-                        <label for="signupConfirmPasswordInput" class="form-label">Confirm Password <span class="text-danger">*</span></label>
-                        <input
-                          type="password"
-                          id="signupConfirmPasswordInput"
-                          class="form-control custom-input"
-                          placeholder="Re-enter password"
-                          required
-                        />
-                        <div class="invalid-feedback" id="signupConfirmPasswordError">Passwords do not match.</div>
-                      </div>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold mb-3" id="signupSubmitBtn">
-                      <i class="bi bi-person-plus me-1"></i>
-                      <span>Create Student Account</span>
-                    </button>
-
-                    <button type="button" class="btn btn-outline-secondary w-100 py-2 fw-medium mb-3" id="signupGoogleBtn">
-                      <i class="bi bi-google me-1 text-primary"></i>
-                      <span>Continue with Google Cloud Auth</span>
-                    </button>
-
-                    <div class="text-center small text-secondary pt-2 border-top">
-                      Already have an account?
-                      <button type="button" class="btn btn-link btn-sm p-0 fw-semibold text-decoration-none" data-nav-page="login" id="goToLoginFromSignupBtn">
-                        Login here
-                      </button>
-                    </div>
-                  </form>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- ================================================================
-               PAGE 4: LOGIN PAGE
-               ================================================================ -->
-          <div id="pageLogin" class="content-container page-view d-none">
-            <div class="row justify-content-center">
-              <div class="col-12 col-md-8 col-lg-5">
-                <div class="surface-card auth-card">
-                  <div class="mb-4">
-                    <p class="section-kicker mb-1">Welcome Back</p>
-                    <h2 class="h4 fw-bold text-dark mb-1">Login to Apna Planner</h2>
-                    <p class="text-secondary small mb-0">
-                      Sign in to access your academic dashboard, tasks, and profile settings.
-                    </p>
-                  </div>
-
-                  <!-- Demo Credentials Helper Banner -->
-                  <div class="demo-credentials-box mb-3">
-                    <div class="d-flex align-items-center justify-content-between">
-                      <div class="small">
-                        <strong class="text-dark d-block">Demo Student Account</strong>
-                        <span class="text-secondary tabular-nums">student@apnaplanner.edu.pk · Student@123</span>
-                      </div>
-                      <button type="button" class="btn btn-sm btn-outline-primary" id="fillDemoLoginBtn">
-                        Fill Demo
-                      </button>
-                    </div>
-                  </div>
-
-                  <form id="loginForm" novalidate>
-                    <div class="mb-3">
-                      <label for="loginEmailInput" class="form-label">Email Address <span class="text-danger">*</span></label>
-                      <input
-                        type="email"
-                        id="loginEmailInput"
-                        class="form-control custom-input"
-                        placeholder="student@apnaplanner.edu.pk"
-                        required
-                      />
-                      <div class="invalid-feedback" id="loginEmailError">Please enter a valid email address.</div>
-                    </div>
-
-                    <div class="mb-3">
-                      <label for="loginPasswordInput" class="form-label">Password <span class="text-danger">*</span></label>
-                      <input
-                        type="password"
-                        id="loginPasswordInput"
-                        class="form-control custom-input"
-                        placeholder="Enter your password"
-                        required
-                      />
-                      <div class="invalid-feedback" id="loginPasswordError">Please enter your password.</div>
-                    </div>
-
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                      <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="loginRememberMeCheck" checked />
-                        <label class="form-check-label small text-secondary" for="loginRememberMeCheck">
-                          Remember me
-                        </label>
-                      </div>
-                      <button type="button" class="btn btn-link btn-sm p-0 small text-decoration-none" id="forgotPasswordBtn">
-                        Forgot password?
-                      </button>
-                    </div>
-
-                    <!-- Inline Forgot Password Recovery Collapse -->
-                    <div id="forgotPasswordPanel" class="forgot-password-box d-none mb-3">
-                      <label for="resetPasswordEmailInput" class="form-label small fw-semibold mb-1">Password Recovery</label>
-                      <p class="text-secondary small mb-2">Enter your registered student email to receive a password reset confirmation.</p>
-                      <div class="d-flex gap-2">
-                        <input type="email" id="resetPasswordEmailInput" class="form-control form-control-sm custom-input" placeholder="student@apnaplanner.edu.pk" />
-                        <button type="button" class="btn btn-sm btn-primary text-nowrap" id="sendPasswordResetBtn">Send Link</button>
-                      </div>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold mb-3" id="loginSubmitBtn">
-                      <i class="bi bi-box-arrow-in-right me-1"></i>
-                      <span>Login to Workspace</span>
-                    </button>
-
-                    <button type="button" class="btn btn-outline-secondary w-100 py-2 fw-medium mb-3" id="loginGoogleBtn">
-                      <i class="bi bi-google me-1 text-primary"></i>
-                      <span>Sign In with Google Cloud Auth</span>
-                    </button>
-
-                    <div class="text-center small text-secondary pt-2 border-top">
-                      Don't have an account yet?
-                      <button type="button" class="btn btn-link btn-sm p-0 fw-semibold text-decoration-none" data-nav-page="signup" id="goToSignupFromLoginBtn">
-                        Sign Up
-                      </button>
-                    </div>
-                  </form>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- ================================================================
-               PAGE 5: USER PROFILE PAGE
-               ================================================================ -->
-          <div id="pageProfile" class="content-container page-view d-none">
-            <div class="row g-4">
-              <!-- Left Column: Student Identity Summary Card -->
-              <div class="col-12 col-lg-4">
-                <div class="surface-card h-100">
-                  <div class="d-flex flex-column align-items-center text-center pb-3 border-bottom">
-                    <div class="profile-avatar-wrapper mb-3">
-                      <img
-                        src="/src/assets/images/avatar_student_profile_1795778676565.jpg"
-                        alt="Student Profile Picture"
-                        id="profileAvatarImg"
-                        class="profile-avatar-img"
-                        referrerpolicy="no-referrer"
-                      />
-                    </div>
-                    <h2 class="h5 fw-bold text-dark mb-1" id="profileDisplayName">Ayesha Khan</h2>
-                    <p class="text-secondary small mb-2" id="profileDisplayEmail">student@apnaplanner.edu.pk</p>
-                    <div class="task-meta-line justify-content-center">
-                      <span class="meta-category" id="profileDisplayDept">BS Software Engineering</span>
-                      <span class="meta-sep">·</span>
-                      <span id="profileDisplaySem">6th Semester</span>
-                    </div>
-                  </div>
-
-                  <div class="py-3 border-bottom">
-                    <h3 class="nav-section-title px-0 mb-2">Academic Record</h3>
-                    <div class="profile-info-row">
-                      <span class="text-muted small">University</span>
-                      <span class="fw-semibold small text-dark text-end" id="profileDisplayUni">COMSATS University Islamabad</span>
-                    </div>
-                    <div class="profile-info-row">
-                      <span class="text-muted small">Roll Number</span>
-                      <span class="fw-semibold small text-dark tabular-nums" id="profileDisplayRoll">FA23-BSE-042</span>
-                    </div>
-                    <div class="profile-info-row">
-                      <span class="text-muted small">Tasks Completed</span>
-                      <span class="fw-semibold small text-success tabular-nums" id="profileDisplayCompletedStats">0 / 0</span>
-                    </div>
-                  </div>
-
-                  <div class="pt-3">
-                    <h3 class="nav-section-title px-0 mb-2">Academic Bio</h3>
-                    <p class="text-secondary small mb-0" id="profileDisplayBio">
-                      Final-year Software Engineering student focused on full-stack web architecture and clean UI systems.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Right Column: Editable Profile & Account Settings -->
-              <div class="col-12 col-lg-8">
-                <div class="surface-card mb-4">
-                  <div class="surface-card-header">
-                    <div>
-                      <h2 class="surface-title">Edit Personal &amp; Academic Details</h2>
-                      <p class="surface-subtitle">Changes are saved to Local Storage and synced with the database</p>
-                    </div>
-                  </div>
-
-                  <form id="profileEditForm" novalidate>
-                    <div class="row g-3 mb-3">
-                      <div class="col-12 col-sm-6">
-                        <label for="profileNameInput" class="form-label">Full Name <span class="text-danger">*</span></label>
-                        <input type="text" id="profileNameInput" class="form-control custom-input" required />
-                        <div class="invalid-feedback">Please enter your full name (at least 2 characters).</div>
-                      </div>
-                      <div class="col-12 col-sm-6">
-                        <label for="profileEmailInput" class="form-label">Email Address <span class="text-danger">*</span></label>
-                        <input type="email" id="profileEmailInput" class="form-control custom-input" required />
-                        <div class="invalid-feedback">Please enter a valid email address.</div>
-                      </div>
-                    </div>
-
-                    <div class="row g-3 mb-3">
-                      <div class="col-12 col-sm-6">
-                        <label for="profileUniversityInput" class="form-label">University / Institution <span class="text-danger">*</span></label>
-                        <input type="text" id="profileUniversityInput" class="form-control custom-input" required />
-                      </div>
-                      <div class="col-12 col-sm-6">
-                        <label for="profileDepartmentInput" class="form-label">Degree / Department <span class="text-danger">*</span></label>
-                        <input type="text" id="profileDepartmentInput" class="form-control custom-input" required />
-                      </div>
-                    </div>
-
-                    <div class="row g-3 mb-3">
-                      <div class="col-12 col-sm-6">
-                        <label for="profileSemesterInput" class="form-label">Current Semester</label>
-                        <select id="profileSemesterInput" class="form-select custom-select">
-                          <option value="1st Semester">1st Semester</option>
-                          <option value="2nd Semester">2nd Semester</option>
-                          <option value="3rd Semester">3rd Semester</option>
-                          <option value="4th Semester">4th Semester</option>
-                          <option value="5th Semester">5th Semester</option>
-                          <option value="6th Semester">6th Semester</option>
-                          <option value="7th Semester">7th Semester</option>
-                          <option value="8th Semester">8th Semester</option>
-                        </select>
-                      </div>
-                      <div class="col-12 col-sm-6">
-                        <label for="profileRollInput" class="form-label">Registration / Roll Number</label>
-                        <input type="text" id="profileRollInput" class="form-control custom-input tabular-nums" />
-                      </div>
-                    </div>
-
-                    <div class="mb-3">
-                      <label for="profileBioInput" class="form-label">Academic Bio &amp; Semester Goals</label>
-                      <textarea id="profileBioInput" class="form-control custom-input" rows="2" maxlength="300"></textarea>
-                    </div>
-
-                    <div class="border-top pt-3 mt-3">
-                      <h3 class="h6 fw-bold text-dark mb-2">Account &amp; Theme Preferences</h3>
-                      <div class="row g-3 align-items-center mb-3">
-                        <div class="col-12 col-sm-6">
-                          <label for="profileThemeSelect" class="form-label mb-1">Workspace Appearance Theme</label>
-                          <select id="profileThemeSelect" class="form-select custom-select">
-                            <option value="default">Default (Academic Blue &amp; Slate)</option>
-                            <option value="light">Light (Crisp Daylight Paper)</option>
-                            <option value="dark">Dark (Midnight Slate)</option>
-                          </select>
-                        </div>
-                        <div class="col-12 col-sm-6">
-                          <p class="small text-secondary mb-0 pt-sm-3">
-                            Switch instantly between Default, Light, or Dark mode. Your preference is saved in Local Storage.
-                          </p>
-                        </div>
-                      </div>
-                      <div class="form-check form-switch mb-2">
-                        <input class="form-check-input" type="checkbox" role="switch" id="profileEmailRemindersSwitch" checked />
-                        <label class="form-check-label small text-secondary" for="profileEmailRemindersSwitch">
-                          Enable 24-hour deadline reminders for High Priority exams and assignments
-                        </label>
-                      </div>
-                      <div class="form-check form-switch mb-3">
-                        <input class="form-check-input" type="checkbox" role="switch" id="profileWeeklyDigestSwitch" checked />
-                        <label class="form-check-label small text-secondary" for="profileWeeklyDigestSwitch">
-                          Include completed coursework summary in weekly semester progress report
-                        </label>
-                      </div>
-                    </div>
-
-                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2">
-                      <button type="submit" class="btn btn-primary px-4 fw-semibold" id="saveProfileBtn">
-                        <i class="bi bi-check2 me-1"></i>
-                        <span>Save Profile Changes</span>
-                      </button>
-                      <button type="button" class="btn btn-outline-danger btn-sm" id="profileLogoutBtn">
-                        <i class="bi bi-box-arrow-right me-1"></i>
-                        <span>Logout of Account</span>
-                      </button>
-                    </div>
-                  </form>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- ================================================================
-               PAGE 6: ABOUT US PAGE
-               ================================================================ -->
-          <div id="pageAbout" class="content-container page-view d-none">
-            <section class="surface-card">
-              <div class="row g-4 align-items-center">
-                <div class="col-12 col-lg-7">
-                  <p class="section-kicker mb-1">About Apna Planner</p>
-                  <h2 class="h3 fw-bold text-dark mb-3">Designed by Software Engineering Students, for University Success</h2>
-                  <p class="text-secondary mb-3">
-                    <strong>Apna Planner</strong> was created as a comprehensive BS Software Engineering semester project to solve a real daily challenge faced by university students: juggling overlapping lab reports, coding assignments, final year project deliverables, and mid-semester examinations without cluttered or over-complicated enterprise tools.
-                  </p>
-                  <p class="text-secondary mb-3">
-                    Our mission is to provide a fast, distraction-free, and reliable academic task planner that pairs a clean blue-and-white interface with instant browser Local Storage and cloud database synchronization.
-                  </p>
-                  <div class="task-meta-line pt-2 border-top">
-                    <span class="meta-category">BS Software Engineering Project</span>
-                    <span class="meta-sep">·</span>
-                    <span>HTML5, CSS3, Bootstrap 5 &amp; ES6 JS</span>
-                    <span class="meta-sep">·</span>
-                    <span>Local Storage + Cloud Database</span>
-                  </div>
-                </div>
-                <div class="col-12 col-lg-5">
-                  <div class="about-image-frame">
-                    <img
-                      src="/src/assets/images/about_university_campus_1795778678611.jpg"
-                      alt="University Software Engineering Innovation Lab"
-                      class="about-img"
-                      referrerpolicy="no-referrer"
-                    />
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            <!-- Mission & Semester Project Architecture Breakdown -->
-            <div class="row g-3">
-              <div class="col-12 col-md-4">
-                <div class="surface-card h-100">
                   <div class="feature-icon-box stat-icon-blue mb-3">
-                    <i class="bi bi-bullseye"></i>
+                    <i class="bi bi-kanban"></i>
                   </div>
-                  <h3 class="h6 fw-bold text-dark mb-2">01. Purpose &amp; Mission</h3>
-                  <p class="text-secondary small mb-0">
-                    Empower university students to plan their semester workload systematically, reduce last-minute deadline stress, and maintain visibility over every course requirement.
+                  <h3 class="h5 fw-bold text-dark mb-2">Academic Category &amp; Priority Ledger</h3>
+                  <p class="text-secondary small mb-3">
+                    Classify tasks across University, Assignments, Projects, Exams, and Personal domains with High, Medium, and Low priority tiers.
                   </p>
                 </div>
-              </div>
-
-              <div class="col-12 col-md-4">
-                <div class="surface-card h-100">
-                  <div class="feature-icon-box stat-icon-green mb-3">
-                    <i class="bi bi-code-slash"></i>
-                  </div>
-                  <h3 class="h6 fw-bold text-dark mb-2">02. Clean Engineering Architecture</h3>
-                  <p class="text-secondary small mb-0">
-                    Structured with beginner-friendly, modular code separating semantic HTML5 markup, custom CSS3 design tokens, and pure JavaScript state &amp; database handlers for easy viva demonstration.
-                  </p>
+                <div class="task-meta-line pt-2 border-top">
+                  <span class="meta-category">5 Categories</span>
+                  <span class="meta-sep">·</span>
+                  <span>3 Priority Levels</span>
                 </div>
-              </div>
-
-              <div class="col-12 col-md-4">
-                <div class="surface-card h-100">
-                  <div class="feature-icon-box stat-icon-amber mb-3">
-                    <i class="bi bi-shield-check"></i>
-                  </div>
-                  <h3 class="h6 fw-bold text-dark mb-2">03. Hybrid Persistence &amp; Security</h3>
-                  <p class="text-secondary small mb-0">
-                    Combines immediate client-side Local Storage persistence with a hardened backend API and Firestore security rules so student records remain safe and accessible across sessions.
-                  </p>
-                </div>
-              </div>
+              </article>
             </div>
-          </div>
 
-          <!-- ================================================================
-               PAGE 7: CUSTOMER SUPPORT PAGE
-               ================================================================ -->
-          <div id="pageSupport" class="content-container page-view d-none">
-            <!-- Help Categories Strip -->
-            <section aria-label="Help Categories">
-              <div class="mb-3">
-                <p class="section-kicker mb-1">Student Help Desk</p>
-                <h2 class="h4 fw-bold text-dark mb-1">Customer Support &amp; Knowledge Base</h2>
-                <p class="text-secondary small mb-0">
-                  Select a help category below, browse frequently asked questions, or submit a support ticket.
-                </p>
-              </div>
-
-              <div class="row g-3">
-                <div class="col-12 col-sm-6 col-lg-3">
-                  <button type="button" class="surface-card support-cat-card w-100 text-start" data-support-topic="Account & Profile">
-                    <div class="feature-icon-box stat-icon-blue mb-2">
-                      <i class="bi bi-person-gear"></i>
-                    </div>
-                    <h3 class="h6 fw-bold text-dark mb-1">Account &amp; Profile</h3>
-                    <p class="text-secondary small mb-0">Login, registration, semester roll number, and profile updates.</p>
-                  </button>
-                </div>
-
-                <div class="col-12 col-sm-6 col-lg-3">
-                  <button type="button" class="surface-card support-cat-card w-100 text-start" data-support-topic="Task Sync & Storage">
-                    <div class="feature-icon-box stat-icon-green mb-2">
-                      <i class="bi bi-database-check"></i>
-                    </div>
-                    <h3 class="h6 fw-bold text-dark mb-1">Task Sync &amp; Storage</h3>
-                    <p class="text-secondary small mb-0">Local Storage backup, sample task reset, and cloud database sync.</p>
-                  </button>
-                </div>
-
-                <div class="col-12 col-sm-6 col-lg-3">
-                  <button type="button" class="surface-card support-cat-card w-100 text-start" data-support-topic="Academic Categories">
-                    <div class="feature-icon-box stat-icon-amber mb-2">
-                      <i class="bi bi-journal-bookmark"></i>
-                    </div>
-                    <h3 class="h6 fw-bold text-dark mb-1">Academic Categories</h3>
-                    <p class="text-secondary small mb-0">Organizing assignments, exams, university meetings, and projects.</p>
-                  </button>
-                </div>
-
-                <div class="col-12 col-sm-6 col-lg-3">
-                  <button type="button" class="surface-card support-cat-card w-100 text-start" data-support-topic="Bug Report">
-                    <div class="feature-icon-box stat-icon-red mb-2">
-                      <i class="bi bi-bug"></i>
-                    </div>
-                    <h3 class="h6 fw-bold text-dark mb-1">Bug Reports &amp; Ideas</h3>
-                    <p class="text-secondary small mb-0">Report UI issues or request new student productivity features.</p>
-                  </button>
-                </div>
-              </div>
-            </section>
-
-            <!-- FAQ Accordion & Feedback Form Row -->
-            <div class="row g-4">
-              <!-- FAQ Section + Contact Info -->
-              <div class="col-12 col-lg-6">
-                <div class="surface-card mb-3">
-                  <h3 class="surface-title mb-3">Frequently Asked Questions (FAQ)</h3>
-                  <div class="accordion custom-accordion" id="supportFaqAccordion">
-                    <div class="accordion-item">
-                      <h4 class="accordion-header">
-                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapseOne" aria-expanded="true" aria-controls="faqCollapseOne">
-                          How does Apna Planner save my tasks and profile data?
-                        </button>
-                      </h4>
-                      <div id="faqCollapseOne" class="accordion-collapse collapse show" data-bs-parent="#supportFaqAccordion">
-                        <div class="accordion-body small text-secondary">
-                          Apna Planner automatically saves your tasks, user profile, and support tickets in browser Local Storage so your data persists immediately after refreshing. When signed in with Google Cloud Auth, your data also synchronizes with our Firestore database.
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="accordion-item">
-                      <h4 class="accordion-header">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapseTwo" aria-expanded="false" aria-controls="faqCollapseTwo">
-                          How can I restore the default BS Software Engineering demo tasks?
-                        </button>
-                      </h4>
-                      <div id="faqCollapseTwo" class="accordion-collapse collapse" data-bs-parent="#supportFaqAccordion">
-                        <div class="accordion-body small text-secondary">
-                          Click the <strong>"Reset Demo Tasks"</strong> button at the bottom of the left navigation sidebar at any time to restore the 8 realistic BS Software Engineering sample tasks.
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="accordion-item">
-                      <h4 class="accordion-header">
-                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapseThree" aria-expanded="false" aria-controls="faqCollapseThree">
-                          How are Overdue tasks calculated on the Dashboard?
-                        </button>
-                      </h4>
-                      <div id="faqCollapseThree" class="accordion-collapse collapse" data-bs-parent="#supportFaqAccordion">
-                        <div class="accordion-body small text-secondary">
-                          Any task that is not marked as completed and has a due date strictly earlier than today's local calendar date is automatically highlighted in red and counted under the Overdue statistic card.
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Direct Contact Information Card -->
-                <div class="surface-card">
-                  <h3 class="surface-title mb-2">Direct Campus &amp; Support Contact</h3>
-                  <p class="surface-subtitle mb-3">Reach the Apna Planner BS Software Engineering project team</p>
-                  <div class="d-flex flex-column gap-2 small">
-                    <div class="d-flex align-items-center gap-2 text-secondary">
-                      <i class="bi bi-envelope text-primary"></i>
-                      <span>support@apnaplanner.edu.pk</span>
-                    </div>
-                    <div class="d-flex align-items-center gap-2 text-secondary">
-                      <i class="bi bi-geo-alt text-primary"></i>
-                      <span id="supportCampusLocationText">Department of Software Computer Science, Arid BIS, Computer Lab 01</span>
-                    </div>
-                    <div class="d-flex align-items-center gap-2 text-secondary">
-                      <i class="bi bi-clock text-primary"></i>
-                      <span>Student Support Hours: Mon – Fri, 09:00 AM – 05:00 PM</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Customer Support Feedback Form -->
-              <div class="col-12 col-lg-6">
-                <div class="surface-card h-100">
-                  <div class="surface-card-header">
-                    <div>
-                      <h3 class="surface-title">Submit Feedback or Support Request</h3>
-                      <p class="surface-subtitle">Send us a message and track your submitted tickets below</p>
-                    </div>
-                  </div>
-
-                  <form id="supportFeedbackForm" novalidate>
-                    <div class="row g-3 mb-3">
-                      <div class="col-12 col-sm-6">
-                        <label for="supportNameInput" class="form-label">Your Name <span class="text-danger">*</span></label>
-                        <input type="text" id="supportNameInput" class="form-control custom-input" required />
-                        <div class="invalid-feedback">Please enter your name.</div>
-                      </div>
-                      <div class="col-12 col-sm-6">
-                        <label for="supportTopicSelect" class="form-label">Help Category <span class="text-danger">*</span></label>
-                        <select id="supportTopicSelect" class="form-select custom-select" required>
-                          <option value="Account & Profile">Account &amp; Profile</option>
-                          <option value="Task Sync & Storage">Task Sync &amp; Storage</option>
-                          <option value="Academic Categories">Academic Categories</option>
-                          <option value="Bug Report">Bug Report</option>
-                          <option value="Feature Request">Feature Request</option>
-                        </select>
-                      </div>
-                    </div>
-
-                    <div class="mb-3">
-                      <label for="supportSubjectInput" class="form-label">Subject <span class="text-danger">*</span></label>
-                      <input
-                        type="text"
-                        id="supportSubjectInput"
-                        class="form-control custom-input"
-                        placeholder="e.g., Question about exporting semester schedule"
-                        required
-                      />
-                      <div class="invalid-feedback">Please enter a brief subject (at least 3 characters).</div>
-                    </div>
-
-                    <div class="mb-3">
-                      <label for="supportMessageInput" class="form-label">Message / Feedback <span class="text-danger">*</span></label>
-                      <textarea
-                        id="supportMessageInput"
-                        class="form-control custom-input"
-                        rows="3"
-                        placeholder="Describe your question, feedback, or issue in detail (minimum 10 characters)..."
-                        required
-                      ></textarea>
-                      <div class="invalid-feedback">Please provide a detailed message (at least 10 characters).</div>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary w-100 fw-semibold" id="submitSupportTicketBtn">
-                      <i class="bi bi-send me-1"></i>
-                      <span>Submit Feedback</span>
-                    </button>
-                  </form>
-
-                  <!-- Recent Submitted Tickets Log -->
-                  <div class="mt-4 pt-3 border-top">
-                    <h4 class="nav-section-title px-0 mb-2">Your Recent Support Requests</h4>
-                    <div id="supportTicketsHistoryList" class="d-flex flex-column gap-2">
-                      <!-- Rendered dynamically via js/app.js -->
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- ================================================================
-               PAGE 8: PRINTABLE SEMESTER SCHEDULE / PDF REPORT VIEW
-               ================================================================ -->
-          <div id="pageReport" class="content-container page-view d-none">
-            <!-- Non-Printable Report Action Toolbar -->
-            <section class="surface-card report-toolbar-card no-print" aria-label="Report Controls">
-              <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+            <div class="col-12 col-md-6 col-lg-4">
+              <article class="surface-card h-100 d-flex flex-column justify-content-between">
                 <div>
-                  <p class="section-kicker mb-1">Academic Progress &amp; Deliverable Sheet</p>
-                  <h2 class="surface-title fs-5">Printable Semester Schedule &amp; PDF Report</h2>
-                  <p class="surface-subtitle mb-0">
-                    Generate a formatted academic schedule for your project supervisor, viva evaluation, or personal study binder.
+                  <div class="feature-icon-box stat-icon-green mb-3">
+                    <i class="bi bi-calendar3"></i>
+                  </div>
+                  <h3 class="h5 fw-bold text-dark mb-2">Dedicated Views &amp; Monthly Calendar</h3>
+                  <p class="text-secondary small mb-3">
+                    Navigate directly to Today's Tasks, Upcoming Deadlines, Completed Deliverables, or inspect your entire month on the interactive Semester Calendar.
                   </p>
                 </div>
-
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                  <label for="reportFilterScopeSelect" class="visually-hidden">Filter Report Scope</label>
-                  <select id="reportFilterScopeSelect" class="form-select form-select-sm custom-select report-scope-select" aria-label="Filter Report Scope">
-                    <option value="all" selected>Scope: All Semester Tasks</option>
-                    <option value="pending">Scope: Pending &amp; Overdue Only</option>
-                    <option value="high">Scope: High Priority Deadlines</option>
-                    <option value="completed">Scope: Completed Deliverables</option>
-                  </select>
-
-                  <button type="button" class="btn btn-primary btn-sm px-3 fw-semibold" id="printScheduleReportBtn">
-                    <i class="bi bi-printer me-1"></i>
-                    <span>Print / Save as PDF</span>
-                  </button>
-
-                  <button type="button" class="btn btn-outline-primary btn-sm px-3 fw-semibold" id="downloadHtmlReportBtn">
-                    <i class="bi bi-file-earmark-arrow-down me-1"></i>
-                    <span>Download Report</span>
-                  </button>
-
-                  <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-view="dashboard" id="backToDashboardFromReportBtn">
-                    <i class="bi bi-arrow-left me-1"></i>
-                    <span>Back to Dashboard</span>
-                  </button>
+                <div class="task-meta-line pt-2 border-top">
+                  <span class="meta-status-completed">Monthly Grid</span>
+                  <span class="meta-sep">·</span>
+                  <span>Daily Task Agenda</span>
                 </div>
-              </div>
-            </section>
+              </article>
+            </div>
 
-            <!-- Printable A4/Letter Academic Schedule Sheet -->
-            <article id="printableReportSheet" class="surface-card report-sheet" aria-label="Printable Semester Schedule Document">
-              <!-- Official Academic Report Banner -->
-              <header class="report-doc-header">
-                <div class="report-doc-brand">
-                  <div class="d-flex align-items-center gap-2 mb-1">
-                    <span class="brand-icon" aria-hidden="true">
-                      <i class="bi bi-mortarboard-fill"></i>
-                    </span>
-                    <div>
-                      <h2 class="report-doc-title mb-0">Apna Planner — Official Semester Schedule Report</h2>
-                      <p class="report-doc-uni mb-0" id="reportUniName">COMSATS University Islamabad</p>
-                    </div>
+            <div class="col-12 col-md-6 col-lg-4">
+              <article class="surface-card h-100 d-flex flex-column justify-content-between">
+                <div>
+                  <div class="feature-icon-box stat-icon-amber mb-3">
+                    <i class="bi bi-bar-chart-line"></i>
                   </div>
+                  <h3 class="h5 fw-bold text-dark mb-2">D3.js Analytics &amp; PDF Schedule Reports</h3>
+                  <p class="text-secondary small mb-3">
+                    Monitor completion percentages with live D3.js priority and category charts, and export official A4 printable semester schedule reports.
+                  </p>
                 </div>
-                <div class="report-doc-meta tabular-nums">
-                  <div><strong>Generated:</strong> <span id="reportGeneratedDate">2026-11-27</span></div>
-                  <div><strong>Report Scope:</strong> <span id="reportScopeLabel">All Semester Tasks</span></div>
+                <div class="task-meta-line pt-2 border-top">
+                  <span>Live D3.js Charts</span>
+                  <span class="meta-sep">·</span>
+                  <span>Print / Save as PDF</span>
                 </div>
-              </header>
-
-              <!-- Student Academic Metadata Strip -->
-              <section class="report-student-grid" aria-label="Student Information">
-                <div class="report-student-cell">
-                  <span class="report-meta-label">Student Name</span>
-                  <strong class="report-meta-value" id="reportStudentName">Ayesha Khan</strong>
-                </div>
-                <div class="report-student-cell">
-                  <span class="report-meta-label">Roll / Registration No.</span>
-                  <strong class="report-meta-value tabular-nums" id="reportRollNumber">FA23-BSE-042</strong>
-                </div>
-                <div class="report-student-cell">
-                  <span class="report-meta-label">Degree / Department</span>
-                  <strong class="report-meta-value" id="reportDepartment">BS Software Engineering</strong>
-                </div>
-                <div class="report-student-cell">
-                  <span class="report-meta-label">Current Semester</span>
-                  <strong class="report-meta-value" id="reportSemester">6th Semester</strong>
-                </div>
-              </section>
-
-              <!-- Executive KPI Summary Row -->
-              <section class="report-kpi-row" aria-label="Report Summary Metrics">
-                <div class="report-kpi-box">
-                  <span class="report-kpi-label">Total Tasks</span>
-                  <strong class="report-kpi-value tabular-nums" id="reportStatTotal">0</strong>
-                </div>
-                <div class="report-kpi-box">
-                  <span class="report-kpi-label">Completed</span>
-                  <strong class="report-kpi-value tabular-nums text-success" id="reportStatCompleted">0</strong>
-                </div>
-                <div class="report-kpi-box">
-                  <span class="report-kpi-label">Pending</span>
-                  <strong class="report-kpi-value tabular-nums text-warning" id="reportStatPending">0</strong>
-                </div>
-                <div class="report-kpi-box">
-                  <span class="report-kpi-label">Overdue</span>
-                  <strong class="report-kpi-value tabular-nums text-danger" id="reportStatOverdue">0</strong>
-                </div>
-                <div class="report-kpi-box">
-                  <span class="report-kpi-label">Completion Rate</span>
-                  <strong class="report-kpi-value tabular-nums text-primary" id="reportStatRate">0%</strong>
-                </div>
-              </section>
-
-              <!-- Category Workload Summary Table -->
-              <section class="report-section-block" aria-label="Category Breakdown Table">
-                <h3 class="report-section-title">1. Academic Category Workload Summary</h3>
-                <div class="table-responsive">
-                  <table class="table table-sm report-table mb-0">
-                    <thead>
-                      <tr>
-                        <th scope="col">Academic Category</th>
-                        <th scope="col" class="text-end">Total Tasks</th>
-                        <th scope="col" class="text-end">Completed</th>
-                        <th scope="col" class="text-end">Pending</th>
-                        <th scope="col" class="text-end">Completion Rate</th>
-                      </tr>
-                    </thead>
-                    <tbody id="reportCategoryTableBody" class="tabular-nums">
-                      <!-- Populated dynamically by js/app.js -->
-                    </tbody>
-                  </table>
-                </div>
-              </section>
-
-              <!-- Chronological Semester Schedule Table -->
-              <section class="report-section-block" aria-label="Chronological Semester Schedule">
-                <div class="d-flex align-items-center justify-content-between mb-2">
-                  <h3 class="report-section-title mb-0">2. Chronological Semester Task &amp; Deadline Schedule</h3>
-                  <span class="small text-secondary tabular-nums" id="reportScheduleRowCount">0 items</span>
-                </div>
-                <div class="table-responsive">
-                  <table class="table report-table mb-0">
-                    <thead>
-                      <tr>
-                        <th scope="col" style="width: 46px">#</th>
-                        <th scope="col">Task Title &amp; Deliverable Notes</th>
-                        <th scope="col" style="width: 130px">Category</th>
-                        <th scope="col" style="width: 110px">Priority</th>
-                        <th scope="col" style="width: 125px">Due Date</th>
-                        <th scope="col" style="width: 120px">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody id="reportScheduleTableBody">
-                      <!-- Populated dynamically by js/app.js -->
-                    </tbody>
-                  </table>
-                </div>
-              </section>
-
-              <!-- Academic Supervisor & Student Sign-Off Footer -->
-              <footer class="report-signoff-footer">
-                <div class="report-signoff-col">
-                  <div class="report-signature-line"></div>
-                  <span class="small text-secondary">Student Signature (<span id="reportSignStudentName">Ayesha Khan</span>)</span>
-                </div>
-                <div class="report-signoff-col">
-                  <div class="report-signature-line"></div>
-                  <span class="small text-secondary">FYP / Course Supervisor Signature &amp; Remarks</span>
-                </div>
-              </footer>
-            </article>
-          </div>
-        </main>
-
-        <!-- Clean Quiet Footer -->
-        <footer class="app-footer">
-          <div class="content-container d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2">
-            <div class="small text-secondary">
-              <strong class="text-dark">Apna Planner</strong> · University Student Task Management · BS Software Engineering Project
-            </div>
-            <div class="d-flex align-items-center gap-3 small">
-              <button type="button" class="btn-footer-link" data-nav-page="landing">Home</button>
-              <button type="button" class="btn-footer-link" data-view="dashboard">Dashboard</button>
-              <button type="button" class="btn-footer-link" data-nav-page="about">About</button>
-              <button type="button" class="btn-footer-link" data-nav-page="support">Support</button>
+              </article>
             </div>
           </div>
-        </footer>
-      </div>
-    </div>
-
-    <!-- Add / Edit Task Modal (Preserved) -->
-    <div class="modal fade" id="taskFormModal" tabindex="-1" aria-labelledby="taskFormModalLabel" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content custom-modal">
-          <div class="modal-header">
-            <h2 class="modal-title fs-5" id="taskFormModalLabel">Add New Task</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-          <form id="taskForm" novalidate>
-            <div class="modal-body">
-              <input type="hidden" id="taskIdInput" value="" />
-
-              <!-- Task Title -->
-              <div class="mb-3">
-                <label for="taskTitleInput" class="form-label">Task Title <span class="text-danger">*</span></label>
-                <input
-                  type="text"
-                  class="form-control custom-input"
-                  id="taskTitleInput"
-                  placeholder="e.g., Complete Software Engineering SRS Document"
-                  maxlength="120"
-                  required
-                />
-                <div class="invalid-feedback" id="titleErrorFeedback">
-                  Please enter a valid task title (at least 3 characters).
-                </div>
-              </div>
-
-              <!-- Task Description -->
-              <div class="mb-3">
-                <label for="taskDescInput" class="form-label">Description &amp; Notes</label>
-                <textarea
-                  class="form-control custom-input"
-                  id="taskDescInput"
-                  rows="3"
-                  placeholder="Add lecture references, deliverables, or submission portal instructions..."
-                  maxlength="500"
-                ></textarea>
-              </div>
-
-              <!-- Category & Priority Row -->
-              <div class="row g-3 mb-3">
-                <div class="col-12 col-sm-6">
-                  <label for="taskCategoryInput" class="form-label">Category <span class="text-danger">*</span></label>
-                  <select class="form-select custom-select" id="taskCategoryInput" required>
-                    <option value="University">University</option>
-                    <option value="Assignments">Assignments</option>
-                    <option value="Projects">Projects</option>
-                    <option value="Exams">Exams</option>
-                    <option value="Personal">Personal</option>
-                  </select>
-                  <div class="invalid-feedback">Please select a category.</div>
-                </div>
-
-                <div class="col-12 col-sm-6">
-                  <label for="taskPriorityInput" class="form-label">Priority <span class="text-danger">*</span></label>
-                  <select class="form-select custom-select" id="taskPriorityInput" required>
-                    <option value="High">High</option>
-                    <option value="Medium" selected>Medium</option>
-                    <option value="Low">Low</option>
-                  </select>
-                  <div class="invalid-feedback">Please select a priority level.</div>
-                </div>
-              </div>
-
-              <!-- Due Date -->
-              <div class="mb-2">
-                <label for="taskDueDateInput" class="form-label">Due Date <span class="text-danger">*</span></label>
-                <input
-                  type="date"
-                  class="form-control custom-input tabular-nums"
-                  id="taskDueDateInput"
-                  required
-                />
-                <div class="invalid-feedback" id="dateErrorFeedback">
-                  Please select a valid due date for this task.
-                </div>
-              </div>
-            </div>
-
-            <div class="modal-footer">
-              <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
-              <button type="submit" class="btn btn-primary" id="saveTaskSubmitBtn">
-                <i class="bi bi-check2"></i>
-                <span id="saveTaskBtnText">Save Task</span>
-              </button>
-            </div>
-          </form>
         </div>
-      </div>
-    </div>
+      </section>
 
-    <!-- Delete Confirmation Modal (Preserved) -->
-    <div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteConfirmModalLabel" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered modal-sm">
-        <div class="modal-content custom-modal">
-          <div class="modal-header border-0 pb-0">
-            <h2 class="modal-title fs-6 fw-semibold text-danger" id="deleteConfirmModalLabel">
-              <i class="bi bi-exclamation-octagon me-1"></i> Confirm Delete
-            </h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-          <div class="modal-body pt-2">
-            <p class="mb-0 text-secondary small" id="deleteModalMessage">
-              Are you sure you want to delete this task? This action cannot be undone.
+      <!-- ====================================================================
+           SECTION 3: HOW IT WORKS
+           ==================================================================== -->
+      <section class="public-section-band band-surface" aria-label="How It Works">
+        <div class="public-container">
+          <div class="public-section-header">
+            <p class="section-kicker mb-1">02. How It Works</p>
+            <h2 class="public-section-title">From Course Outline to Completed Semester in 4 Steps</h2>
+            <p class="public-section-desc">
+              A clear, predictable workflow that keeps your academic records isolated to your personal student account.
             </p>
           </div>
-          <div class="modal-footer border-0 pt-0">
-            <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button>
-            <button type="button" class="btn btn-danger btn-sm" id="confirmDeleteTaskBtn">Delete Task</button>
-          </div>
-        </div>
-      </div>
-    </div>
 
-    <!-- BS Software Engineering Project & VS Code Live Server Guide Modal -->
-    <div class="modal fade" id="projectGuideModal" tabindex="-1" aria-labelledby="projectGuideModalLabel" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
-        <div class="modal-content custom-modal">
-          <div class="modal-header">
-            <h2 class="modal-title fs-5" id="projectGuideModalLabel">
-              <i class="bi bi-mortarboard me-2 text-primary"></i>Apna Planner — BS Software Engineering Viva &amp; Setup Guide
-            </h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-          <div class="modal-body guide-modal-body">
-            <div class="mb-4">
-              <h3 class="h6 fw-bold text-dark">1. Project Architecture</h3>
-              <p class="small text-secondary mb-2">
-                Apna Planner integrates a full multi-page student productivity experience with both local and cloud database persistence:
-              </p>
-              <ul class="small text-secondary mb-0">
-                <li><code>index.html</code> — Multi-view single-page layout including Landing Page, Task Dashboard, Sign Up, Login, User Profile, About Us, and Customer Support.</li>
-                <li><code>css/style.css</code> — Blue-white-gray CSS3 design tokens, responsive sidebar &amp; top navigation, and smooth transitions.</li>
-                <li><code>js/app.js</code> &amp; <code>js/firebase-db.js</code> — Modular ES6 JavaScript managing CRUD operations, Local Storage persistence, form validation, backend API authentication, and Firebase Firestore synchronization.</li>
-              </ul>
-            </div>
-
-            <div class="mb-4">
-              <h3 class="h6 fw-bold text-dark">2. Running in VS Code with Live Server or Node</h3>
-              <ol class="small text-secondary mb-0">
-                <li class="mb-1">Open the project folder in <strong>Visual Studio Code</strong>.</li>
-                <li class="mb-1">To run with full backend API &amp; database support, run <code>npm run dev</code> and open <code>http://localhost:3000</code>.</li>
-                <li>Alternatively, right-click <code>index.html</code> and select <strong>"Open with Live Server"</strong>—all Local Storage features for tasks, user profile, authentication, and support tickets work out of the box.</li>
-              </ol>
-            </div>
-
-            <div>
-              <h3 class="h6 fw-bold text-dark">3. Key Viva Questions &amp; Explanations</h3>
-              <div class="viva-qa-list small">
-                <div class="viva-qa-item">
-                  <p class="fw-semibold text-dark mb-1">Q: How do Local Storage and the Cloud Database work together?</p>
-                  <p class="text-secondary mb-2">
-                    Tasks, user profile edits, and support tickets are immediately persisted to <code>window.localStorage</code> for instant UI response and offline reliability, while authenticated sessions synchronize records with Firebase Firestore and the Express backend.
+          <div class="row g-3">
+            <div class="col-12 col-sm-6 col-lg-3">
+              <div class="workflow-step-card">
+                <div>
+                  <span class="workflow-step-number">Step 01 · Register</span>
+                  <h3 class="h6 fw-bold text-dark mb-2">Create Your Student Account</h3>
+                  <p class="text-secondary small mb-0">
+                    Sign up with your university email, degree department, and current semester to provision your isolated task storage.
                   </p>
                 </div>
-                <div class="viva-qa-item">
-                  <p class="fw-semibold text-dark mb-1">Q: How is user authentication secured?</p>
-                  <p class="text-secondary mb-0">
-                    The Express backend hashes passwords using Node's cryptographic <code>scrypt</code> algorithm and issues an in-memory Bearer token, while Firebase Firestore enforces strict document-ownership and schema validation rules.
+                <div class="task-meta-line pt-3 mt-3 border-top">
+                  <span>signup.html &rarr; login.html</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-3">
+              <div class="workflow-step-card">
+                <div>
+                  <span class="workflow-step-number">Step 02 · Capture</span>
+                  <h3 class="h6 fw-bold text-dark mb-2">Log Assignments &amp; Exams</h3>
+                  <p class="text-secondary small mb-0">
+                    Add coursework deliverables with due dates, submission notes, academic category, and priority classification.
                   </p>
+                </div>
+                <div class="task-meta-line pt-3 mt-3 border-top">
+                  <span>tasks.html · calendar.html</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-3">
+              <div class="workflow-step-card">
+                <div>
+                  <span class="workflow-step-number">Step 03 · Execute</span>
+                  <h3 class="h6 fw-bold text-dark mb-2">Focus on Today &amp; Upcoming</h3>
+                  <p class="text-secondary small mb-0">
+                    Work from the dedicated Today and Upcoming views with automatic overdue detection and high-priority deadline alerts.
+                  </p>
+                </div>
+                <div class="task-meta-line pt-3 mt-3 border-top">
+                  <span>today.html · upcoming.html</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-3">
+              <div class="workflow-step-card">
+                <div>
+                  <span class="workflow-step-number">Step 04 · Review</span>
+                  <h3 class="h6 fw-bold text-dark mb-2">Export Reports &amp; Backups</h3>
+                  <p class="text-secondary small mb-0">
+                    Print your formatted semester schedule report for supervisor sign-off or export an offline JSON backup anytime.
+                  </p>
+                </div>
+                <div class="task-meta-line pt-3 mt-3 border-top">
+                  <span>dashboard.html · settings.html</span>
                 </div>
               </div>
             </div>
           </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Got It</button>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           SECTION 4: BENEFITS FOR STUDENTS
+           ==================================================================== -->
+      <section class="public-section-band band-canvas" aria-label="Benefits for Students">
+        <div class="public-container">
+          <div class="row g-4 align-items-start">
+            <div class="col-12 col-lg-5">
+              <p class="section-kicker mb-1">03. Benefits for Students</p>
+              <h2 class="public-section-title">Why University Students Choose Apna Planner</h2>
+              <p class="public-section-desc mb-3">
+                General-purpose corporate project trackers require hours of setup. Apna Planner is tailored directly to the structure of a university semester.
+              </p>
+              <div class="surface-card">
+                <h3 class="h6 fw-bold text-dark mb-2">Built for BS Software Engineering &amp; Computing Programs</h3>
+                <p class="text-secondary small mb-3">
+                  Whether you are preparing your Software Requirements Specification (SRS), tracking weekly lab tasks in Computer Lab 01, or revising for final viva examinations, every deliverable has a dedicated place.
+                </p>
+                <div class="task-meta-line pt-2 border-top">
+                  <span class="meta-category">Zero Setup Friction</span>
+                  <span class="meta-sep">·</span>
+                  <span>Default, Light &amp; Dark Themes</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-lg-7">
+              <div class="table-responsive">
+                <table class="benefits-comparison-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Academic Challenge</th>
+                      <th scope="col">Ad-Hoc Notes &amp; Spreadsheets</th>
+                      <th scope="col">With Apna Planner</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="fw-bold text-dark">Overlapping Lab &amp; Exam Deadlines</td>
+                      <td class="text-secondary">Easy to miss due dates buried across multiple course portals.</td>
+                      <td class="text-dark fw-medium">Automatic Overdue &amp; High-Priority alerts with dedicated Today and Upcoming pages.</td>
+                    </tr>
+                    <tr>
+                      <td class="fw-bold text-dark">Semester Progress Visibility</td>
+                      <td class="text-secondary">No clear view of completion rate across courses.</td>
+                      <td class="text-dark fw-medium">Real-time KPI counters and D3.js charts by Priority and Academic Category.</td>
+                    </tr>
+                    <tr>
+                      <td class="fw-bold text-dark">Supervisor &amp; Viva Documentation</td>
+                      <td class="text-secondary">Manual formatting required before project meetings.</td>
+                      <td class="text-dark fw-medium">One-click Printable Semester Schedule &amp; PDF Report with signature blocks.</td>
+                    </tr>
+                    <tr>
+                      <td class="fw-bold text-dark">Multi-Student Shared Lab PCs</td>
+                      <td class="text-secondary">Tasks get mixed up between different students.</td>
+                      <td class="text-dark fw-medium">Strict authentication guard and per-user Local Storage isolation by unique user ID.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-    </div>
+      </section>
 
-    <!-- Gemini Multi-Turn Academic Chatbot Drawer & Floating Launcher -->
-    <button
-      type="button"
-      class="gemini-chat-fab"
-      id="geminiChatToggleBtn"
-      aria-label="Open Gemini Academic Assistant"
-      aria-expanded="false"
-      aria-controls="geminiChatPanel"
-    >
-      <i class="bi bi-stars"></i>
-      <span>Academic AI</span>
-    </button>
+      <!-- ====================================================================
+           SECTION 5: CALL TO ACTION
+           ==================================================================== -->
+      <section class="public-section-band band-surface" aria-label="Call to Action">
+        <div class="public-container">
+          <div class="public-cta-box">
+            <div class="row g-4 align-items-center">
+              <div class="col-12 col-lg-8">
+                <p class="section-kicker mb-1">Start Your Organized Semester</p>
+                <h2 class="h3 fw-bold text-dark mb-2">Ready to Take Control of Your Academic Deadlines?</h2>
+                <p class="text-secondary mb-0">
+                  Create your free student account in seconds or sign in with the built-in Demo Student credentials to explore the complete workspace.
+                </p>
+              </div>
+              <div class="col-12 col-lg-4 d-flex flex-wrap justify-content-lg-end gap-2">
+                <a href="signup.html" class="btn btn-primary px-4 py-2 fw-semibold" data-auth-visible="logged-out">
+                  <span>Sign Up Now</span>
+                </a>
+                <a href="login.html" class="btn btn-outline-secondary px-4 py-2 fw-semibold" data-auth-visible="logged-out">
+                  <span>Login</span>
+                </a>
+                <a href="dashboard.html" class="btn btn-primary px-4 py-2 fw-semibold d-none" data-auth-visible="logged-in">
+                  <span>Open Your Dashboard</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
 
-    <aside
-      id="geminiChatPanel"
-      class="gemini-chat-drawer d-none"
-      aria-label="Gemini Academic Assistant Chat"
-    >
-      <div class="gemini-chat-header">
-        <div class="d-flex align-items-center gap-2">
-          <span class="gemini-chat-avatar" aria-hidden="true">
-            <i class="bi bi-stars"></i>
-          </span>
+    <!-- ======================================================================
+         SECTION 6: FOOTER
+         ====================================================================== -->
+    <footer class="public-footer">
+      <div class="public-container">
+        <div class="row g-4 pb-4 border-bottom">
+          <div class="col-12 col-lg-4">
+            <a href="index.html" class="brand-lockup mb-2 d-inline-flex">
+              <span class="brand-icon" aria-hidden="true">
+                <i class="bi bi-mortarboard-fill"></i>
+              </span>
+              <span class="brand-name">Apna Planner</span>
+            </a>
+            <p class="text-secondary small mb-2">
+              A multi-page university student task management system designed for academic clarity, deadline discipline, and reliable local + cloud persistence.
+            </p>
+            <p class="text-muted small mb-0">
+              Department of Software Computer Science, Arid BIS, Computer Lab 01
+            </p>
+          </div>
+
+          <div class="col-6 col-sm-4 col-lg-2 offset-lg-2">
+            <h3 class="public-footer-title">Public Pages</h3>
+            <ul class="public-footer-links">
+              <li><a href="index.html">Landing Page</a></li>
+              <li><a href="features.html">Product Features</a></li>
+              <li><a href="about.html">About the Project</a></li>
+              <li><a href="support.html">Customer Support</a></li>
+            </ul>
+          </div>
+
+          <div class="col-6 col-sm-4 col-lg-2">
+            <h3 class="public-footer-title">Student Workspace</h3>
+            <ul class="public-footer-links">
+              <li><a href="dashboard.html">Dashboard</a></li>
+              <li><a href="tasks.html">All Tasks</a></li>
+              <li><a href="today.html">Today's Tasks</a></li>
+              <li><a href="upcoming.html">Upcoming Tasks</a></li>
+              <li><a href="calendar.html">Semester Calendar</a></li>
+              <li><a href="completed.html">Completed Tasks</a></li>
+            </ul>
+          </div>
+
+          <div class="col-12 col-sm-4 col-lg-2">
+            <h3 class="public-footer-title">Account</h3>
+            <ul class="public-footer-links">
+              <li><a href="login.html">Student Login</a></li>
+              <li><a href="signup.html">Create Account</a></li>
+              <li><a href="profile.html">Student Profile</a></li>
+              <li><a href="settings.html">Settings &amp; Backup</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="d-flex flex-column flex-sm-row align-items-center justify-content-between pt-3 gap-2 small text-secondary">
           <div>
-            <h2 class="gemini-chat-title" id="geminiChatTitle">Gemini Academic Assistant</h2>
-            <p class="gemini-chat-subtitle mb-0" id="geminiActiveModelBadge">Semester Study Coach · gemini-4-hydrogen</p>
+            <strong class="text-dark">Apna Planner</strong> · BS Software Engineering Semester Project
+          </div>
+          <div>
+            HTML5 · CSS3 · Bootstrap 5 · Vanilla ES6 JS · Local Storage
           </div>
         </div>
-        <div class="d-flex align-items-center gap-1">
-          <button
-            type="button"
-            class="btn-task-action"
-            id="geminiClearChatBtn"
-            aria-label="Clear chat history"
-            title="Clear Conversation History"
-          >
-            <i class="bi bi-arrow-counterclockwise"></i>
-          </button>
-          <button
-            type="button"
-            class="btn-task-action"
-            id="geminiChatCloseBtn"
-            aria-label="Close Gemini Academic Assistant"
-            title="Close Assistant"
-          >
-            <i class="bi bi-x-lg"></i>
-          </button>
-        </div>
       </div>
-
-      <!-- Chatbot Role / System Instruction Selector -->
-      <div class="gemini-role-bar">
-        <label for="geminiRoleSelect" class="gemini-role-label">Assistant Role:</label>
-        <select id="geminiRoleSelect" class="form-select form-select-sm custom-select" aria-label="Select Chatbot Role">
-          <option value="study_planner" selected>Semester Study Coach (gemini-4-hydrogen)</option>
-          <option value="viva_mentor">SE Viva &amp; Exam Mentor (gemini-4-hydrogen)</option>
-          <option value="quick_triage">Fast Deadline Triage (gemini-3.1-flash-lite)</option>
-        </select>
-        <p class="gemini-role-desc mb-0" id="geminiRoleDescription">
-          Helps organize university coursework, prioritize high-priority and overdue tasks, and build study schedules.
-        </p>
-      </div>
-
-      <!-- Scrollable Multi-Turn Conversation Thread -->
-      <div
-        id="geminiChatMessages"
-        class="gemini-chat-messages"
-        role="log"
-        aria-live="polite"
-        aria-label="Conversation history"
-      >
-        <!-- Populated dynamically by js/app.js -->
-      </div>
-
-      <!-- Quick Academic Prompt Suggestions -->
-      <div class="gemini-quick-prompts" aria-label="Suggested academic prompts">
-        <button type="button" class="gemini-prompt-btn" data-chat-prompt="Prioritize my high-priority and overdue tasks for today.">
-          Prioritize my urgent tasks
-        </button>
-        <button type="button" class="gemini-prompt-btn" data-chat-prompt="Give me 3 BS Software Engineering viva questions about this project.">
-          Practice SE viva questions
-        </button>
-        <button type="button" class="gemini-prompt-btn" data-chat-prompt="Create a 2-hour focused study block for my upcoming exams.">
-          2-hour exam study plan
-        </button>
-      </div>
-
-      <!-- Multi-Turn Chat Input Form -->
-      <form id="geminiChatForm" class="gemini-chat-footer" novalidate>
-        <label for="geminiChatInput" class="visually-hidden">Ask Gemini Academic Assistant</label>
-        <input
-          type="text"
-          id="geminiChatInput"
-          class="form-control custom-input"
-          placeholder="Ask about your tasks, deadlines, or SE viva..."
-          maxlength="2000"
-          autocomplete="off"
-          required
-        />
-        <button type="submit" class="btn btn-primary gemini-send-btn" id="geminiChatSendBtn" aria-label="Send chat message">
-          <i class="bi bi-send-fill"></i>
-          <span>Send</span>
-        </button>
-      </form>
-    </aside>
+    </footer>
 
     <!-- Bootstrap Toast Notification Container -->
     <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
-    <!-- Bootstrap 5.3 JS Bundle with Popper CDN -->
+    <!-- Bootstrap 5.3 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
 
     <!-- Main Application JavaScript -->
