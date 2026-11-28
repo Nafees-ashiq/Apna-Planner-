@@ -14,6 +14,12 @@ export const PROFILE_STORAGE_KEY = 'apna_planner_profile_v1';
 export const TICKETS_STORAGE_KEY = 'apna_planner_support_tickets_v1';
 export const CHAT_STORAGE_KEY = 'apna_planner_chat_history_v1';
 export const THEME_STORAGE_KEY = 'apna_planner_theme_v1';
+export const USERS_STORAGE_KEY = 'apna_planner_users_v1';
+export const SESSION_STORAGE_KEY = 'apna_planner_auth_session_v1';
+
+export const PUBLIC_PAGES = ['landing', 'about', 'support', 'login', 'signup'];
+export const PROTECTED_PAGES = ['workspace', 'profile', 'report'];
+export const TASK_VIEWS = ['dashboard', 'all', 'today', 'upcoming', 'completed'];
 
 export const THEMES = ['default', 'light', 'dark'];
 export const CATEGORIES = ['University', 'Assignments', 'Projects', 'Exams', 'Personal'];
@@ -597,6 +603,7 @@ export function getSampleTasks(todayStr = getLocalDateString(0)) {
  */
 export function getDefaultProfile() {
   return {
+    id: 'user-demo-student',
     name: 'Ayesha Khan',
     email: 'student@apnaplanner.edu.pk',
     university: 'COMSATS University Islamabad',
@@ -606,6 +613,294 @@ export function getDefaultProfile() {
     bio: 'Final-year Software Engineering student focused on full-stack web architecture and clean UI systems.',
     emailReminders: true,
     weeklyDigest: true,
+  };
+}
+
+/**
+ * Returns the user-scoped Local Storage key for tasks.
+ * Each user's tasks are stored separately using their unique user ID.
+ * @param {string | null | undefined} userId
+ * @returns {string}
+ */
+export function getUserTasksStorageKey(userId) {
+  const cleanId =
+    typeof userId === 'string' && userId.trim()
+      ? userId.trim().replace(/[^a-zA-Z0-9_-]/g, '_')
+      : 'guest';
+  return `${STORAGE_KEY}_${cleanId}`;
+}
+
+/**
+ * Returns the user-scoped Local Storage key for profile details.
+ * @param {string | null | undefined} userId
+ * @returns {string}
+ */
+export function getUserProfileStorageKey(userId) {
+  const cleanId =
+    typeof userId === 'string' && userId.trim()
+      ? userId.trim().replace(/[^a-zA-Z0-9_-]/g, '_')
+      : 'guest';
+  return `${PROFILE_STORAGE_KEY}_${cleanId}`;
+}
+
+/**
+ * Checks whether a page name requires an authenticated session.
+ * Public pages: 'landing', 'about', 'support', 'login', 'signup'.
+ * Protected pages: 'workspace' (Dashboard & task views), 'profile', 'report'.
+ * @param {string} pageName
+ * @returns {boolean}
+ */
+export function isProtectedPage(pageName) {
+  if (!pageName || typeof pageName !== 'string') return false;
+  return PROTECTED_PAGES.includes(pageName.trim().toLowerCase());
+}
+
+/**
+ * Evaluates navigation access control based on authentication state.
+ * - Logged-out users visiting protected pages ('workspace', 'profile', 'report') are redirected to 'login'.
+ * - Logged-out users can freely browse 'landing', 'about', 'support', 'login', 'signup'.
+ * - Logged-in users visiting 'login' or 'signup' are redirected to 'workspace' ('dashboard').
+ * @param {string} targetPage
+ * @param {string | null} targetView
+ * @param {boolean} isAuthenticated
+ * @returns {{allowed: boolean, page: string, view: string | null, redirectReason: string | null}}
+ */
+export function resolveNavigationAccess(targetPage, targetView = null, isAuthenticated = false) {
+  const normalizedPage =
+    typeof targetPage === 'string' && targetPage.trim()
+      ? targetPage.trim().toLowerCase()
+      : isAuthenticated
+      ? 'workspace'
+      : 'landing';
+
+  const validPage =
+    PUBLIC_PAGES.includes(normalizedPage) || PROTECTED_PAGES.includes(normalizedPage)
+      ? normalizedPage
+      : isAuthenticated
+      ? 'workspace'
+      : 'landing';
+
+  if (!isAuthenticated && isProtectedPage(validPage)) {
+    return {
+      allowed: false,
+      page: 'login',
+      view: null,
+      redirectReason: 'auth_required',
+    };
+  }
+
+  if (isAuthenticated && (validPage === 'login' || validPage === 'signup')) {
+    return {
+      allowed: true,
+      page: 'workspace',
+      view: 'dashboard',
+      redirectReason: 'already_authenticated',
+    };
+  }
+
+  const resolvedView =
+    validPage === 'workspace'
+      ? TASK_VIEWS.includes(targetView)
+        ? targetView
+        : 'dashboard'
+      : null;
+
+  return {
+    allowed: true,
+    page: validPage,
+    view: resolvedView,
+    redirectReason: null,
+  };
+}
+
+/**
+ * Evaluates whether a user is allowed to perform a task-related action
+ * (creating, viewing, editing, deleting, completing, saving, searching, or managing tasks).
+ * If logged out, redirects to 'signup' when no user account exists yet, or 'login' otherwise.
+ * @param {boolean} isAuthenticated
+ * @param {boolean} [hasRegisteredAccount]
+ * @returns {{allowed: boolean, redirectPage: 'login' | 'signup' | null, message: string}}
+ */
+export function resolveTaskActionAccess(isAuthenticated, hasRegisteredAccount = true) {
+  if (isAuthenticated) {
+    return {
+      allowed: true,
+      redirectPage: null,
+      message: '',
+    };
+  }
+  const target = hasRegisteredAccount ? 'login' : 'signup';
+  return {
+    allowed: false,
+    redirectPage: target,
+    message:
+      target === 'signup'
+        ? 'Please create an account and log in to manage your tasks.'
+        : 'Please log in to create, view, or manage tasks.',
+  };
+}
+
+/**
+ * Parses a URL hash or query string into a requested page and optional workspace view.
+ * @param {string} [hashStr]
+ * @param {string} [searchStr]
+ * @returns {{page: string | null, view: string | null}}
+ */
+export function parseRouteFromLocation(hashStr = '', searchStr = '') {
+  const cleanHash = String(hashStr || '')
+    .replace(/^#\/?/, '')
+    .trim()
+    .toLowerCase();
+
+  if (cleanHash) {
+    if (cleanHash === 'dashboard' || cleanHash === 'workspace') {
+      return { page: 'workspace', view: 'dashboard' };
+    }
+    if (TASK_VIEWS.includes(cleanHash)) {
+      return { page: 'workspace', view: cleanHash };
+    }
+    if (cleanHash.startsWith('workspace/')) {
+      const subView = cleanHash.split('/')[1];
+      return {
+        page: 'workspace',
+        view: TASK_VIEWS.includes(subView) ? subView : 'dashboard',
+      };
+    }
+    if (PUBLIC_PAGES.includes(cleanHash) || PROTECTED_PAGES.includes(cleanHash)) {
+      return { page: cleanHash, view: null };
+    }
+  }
+
+  if (searchStr) {
+    try {
+      const params = new URLSearchParams(searchStr);
+      const qPage = (params.get('page') || '').trim().toLowerCase();
+      const qView = (params.get('view') || '').trim().toLowerCase();
+      if (qPage === 'dashboard' || qPage === 'workspace') {
+        return {
+          page: 'workspace',
+          view: TASK_VIEWS.includes(qView) ? qView : 'dashboard',
+        };
+      }
+      if (PUBLIC_PAGES.includes(qPage) || PROTECTED_PAGES.includes(qPage)) {
+        return { page: qPage, view: null };
+      }
+    } catch {
+      // Ignore malformed query string
+    }
+  }
+
+  return { page: null, view: null };
+}
+
+/**
+ * Registers a new user account in the users list with a unique user ID.
+ * Does NOT log the user in automatically (registration must redirect to Login).
+ * @param {Array<any>} existingUsers
+ * @param {{name: string, email: string, password: string, confirmPassword?: string, department?: string, semester?: string, university?: string, rollNumber?: string}} input
+ * @returns {{ok: boolean, error?: string, user?: any, users: Array<any>}}
+ */
+export function registerUserRecord(existingUsers, input) {
+  const users = Array.isArray(existingUsers) ? [...existingUsers] : [];
+  const validation = validateSignupInput({
+    name: input?.name,
+    email: input?.email,
+    password: input?.password,
+    confirmPassword: input?.confirmPassword ?? input?.password,
+  });
+
+  if (!validation.valid) {
+    const firstErr = Object.values(validation.errors)[0] || 'Invalid registration details.';
+    return { ok: false, error: firstErr, users };
+  }
+
+  const normalizedEmail = input.email.trim().toLowerCase();
+  const duplicate = users.find(
+    (u) => typeof u?.email === 'string' && u.email.trim().toLowerCase() === normalizedEmail
+  );
+  if (duplicate) {
+    return {
+      ok: false,
+      error: 'An account with this university email already exists. Please log in.',
+      users,
+    };
+  }
+
+  const uniqueId = `user-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
+  const newUser = {
+    id: uniqueId,
+    name: input.name.trim(),
+    email: normalizedEmail,
+    password: input.password,
+    university: (input.university || 'COMSATS University Islamabad').trim(),
+    department: (input.department || 'BS Software Engineering').trim(),
+    semester: (input.semester || '6th Semester').trim(),
+    rollNumber: (input.rollNumber || 'FA23-BSE-042').trim(),
+    bio: 'Software Engineering student using Apna Planner to organize academic milestones.',
+    emailReminders: true,
+    weeklyDigest: true,
+    createdAt: Date.now(),
+  };
+
+  const updatedUsers = [...users, newUser];
+  const { password: _omitted, ...publicUser } = newUser;
+  return {
+    ok: true,
+    user: publicUser,
+    users: updatedUsers,
+  };
+}
+
+/**
+ * Authenticates a user against the stored users directory (plus built-in demo student account).
+ * @param {Array<any>} existingUsers
+ * @param {{email: string, password: string}} credentials
+ * @returns {{ok: boolean, error?: string, errorField?: 'email' | 'password', noAccount?: boolean, user?: any}}
+ */
+export function authenticateUserRecord(existingUsers, credentials) {
+  const validation = validateLoginInput(credentials);
+  if (!validation.valid) {
+    const firstErr = Object.values(validation.errors)[0] || 'Invalid login credentials.';
+    return { ok: false, error: firstErr };
+  }
+
+  const users = Array.isArray(existingUsers) ? existingUsers : [];
+  const normalizedEmail = credentials.email.trim().toLowerCase();
+  const rawPassword = credentials.password;
+
+  const matchedUser = users.find(
+    (u) => typeof u?.email === 'string' && u.email.trim().toLowerCase() === normalizedEmail
+  );
+
+  if (!matchedUser) {
+    // Support demo student account if user explicitly enters demo credentials
+    if (normalizedEmail === 'student@apnaplanner.edu.pk' && rawPassword === 'Student@123') {
+      return {
+        ok: true,
+        user: getDefaultProfile(),
+      };
+    }
+    return {
+      ok: false,
+      noAccount: true,
+      errorField: 'email',
+      error: 'No account found with this email address. Please Sign Up first.',
+    };
+  }
+
+  if (matchedUser.password !== rawPassword) {
+    return {
+      ok: false,
+      noAccount: false,
+      errorField: 'password',
+      error: 'Incorrect password. Please try again.',
+    };
+  }
+
+  const { password: _omitted, ...publicUser } = matchedUser;
+  return {
+    ok: true,
+    user: publicUser,
   };
 }
 
@@ -1020,7 +1315,7 @@ if (typeof document !== 'undefined') {
   const appState = {
     tasks: [],
     theme: 'default', // 'default' | 'light' | 'dark'
-    currentPage: 'workspace', // 'workspace' | 'landing' | 'signup' | 'login' | 'profile' | 'about' | 'support' | 'report'
+    currentPage: 'landing', // 'landing' | 'workspace' | 'signup' | 'login' | 'profile' | 'about' | 'support' | 'report'
     currentView: 'dashboard', // 'dashboard' | 'all' | 'today' | 'upcoming' | 'completed'
     reportScope: 'all', // 'all' | 'pending' | 'high' | 'completed'
     searchQuery: '',
@@ -1028,9 +1323,12 @@ if (typeof document !== 'undefined') {
     priorityFilter: 'All',
     sortBy: 'dueDateAsc',
     taskIdPendingDelete: null,
+    isAuthenticated: false,
+    currentUser: null,
+    registeredUsers: [],
     userProfile: getDefaultProfile(),
     supportTickets: [],
-    authTokenMemory: null, // Held strictly in JS memory, never in localStorage
+    authTokenMemory: null, // Held strictly in JS memory
     firebaseUid: null,
     notifiedOverdueTaskIds: new Set(),
     chatHistory: [],
@@ -1043,6 +1341,7 @@ if (typeof document !== 'undefined') {
   let deleteConfirmModalInstance = null;
   let firebaseModule = null;
   let unsubscribeCloudTasks = null;
+  let isHandlingPopState = false;
 
   /**
    * Escapes user strings to prevent XSS injection when rendering template literals.
@@ -1090,41 +1389,193 @@ if (typeof document !== 'undefined') {
   }
 
   /**
-   * Loads tasks, student profile, and support tickets from Local Storage.
+   * Loads registered users directory from Local Storage.
    */
-  function loadStateFromStorage() {
-    // 1. Load Tasks
+  function loadRegisteredUsersFromStorage() {
     try {
-      const rawTasks = window.localStorage.getItem(STORAGE_KEY);
-      if (rawTasks) {
-        const parsed = JSON.parse(rawTasks);
+      const rawUsers = window.localStorage.getItem(USERS_STORAGE_KEY);
+      if (rawUsers) {
+        const parsed = JSON.parse(rawUsers);
         if (Array.isArray(parsed)) {
-          appState.tasks = parsed;
+          appState.registeredUsers = parsed;
+          return;
         }
       }
     } catch (err) {
-      console.error('Error reading tasks from Local Storage:', err);
+      console.error('Error reading registered users from Local Storage:', err);
+    }
+    appState.registeredUsers = [];
+  }
+
+  /**
+   * Saves registered users directory to Local Storage.
+   */
+  function saveRegisteredUsersToStorage() {
+    try {
+      window.localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(appState.registeredUsers));
+    } catch (err) {
+      console.error('Error saving registered users to Local Storage:', err);
+    }
+  }
+
+  /**
+   * Loads active authentication session from Local Storage.
+   * Preserves login after page refresh, but NEVER automatically logs in a new visitor.
+   */
+  function loadAuthSessionFromStorage() {
+    try {
+      const rawSession = window.localStorage.getItem(SESSION_STORAGE_KEY);
+      if (!rawSession) {
+        appState.isAuthenticated = false;
+        appState.currentUser = null;
+        return;
+      }
+      const parsedSession = JSON.parse(rawSession);
+      if (
+        parsedSession &&
+        typeof parsedSession === 'object' &&
+        typeof parsedSession.userId === 'string' &&
+        parsedSession.userId.trim() &&
+        typeof parsedSession.email === 'string' &&
+        parsedSession.email.trim()
+      ) {
+        appState.isAuthenticated = true;
+        appState.currentUser = {
+          id: parsedSession.userId.trim(),
+          name: parsedSession.name || 'Student',
+          email: parsedSession.email.trim().toLowerCase(),
+          university: parsedSession.university || 'COMSATS University Islamabad',
+          department: parsedSession.department || 'BS Software Engineering',
+          semester: parsedSession.semester || '6th Semester',
+          rollNumber: parsedSession.rollNumber || 'FA23-BSE-042',
+          bio:
+            parsedSession.bio ||
+            'Final-year Software Engineering student focused on full-stack web architecture and clean UI systems.',
+          emailReminders: parsedSession.emailReminders ?? true,
+          weeklyDigest: parsedSession.weeklyDigest ?? true,
+        };
+      } else {
+        appState.isAuthenticated = false;
+        appState.currentUser = null;
+      }
+    } catch (err) {
+      console.error('Error reading auth session from Local Storage:', err);
+      appState.isAuthenticated = false;
+      appState.currentUser = null;
+    }
+  }
+
+  /**
+   * Persists the authenticated user session to Local Storage so refresh preserves login.
+   * @param {any} userObj
+   */
+  function saveAuthSessionToStorage(userObj) {
+    if (!userObj || !userObj.id) return;
+    try {
+      const sessionPayload = {
+        userId: String(userObj.id),
+        name: userObj.name || 'Student',
+        email: (userObj.email || '').toLowerCase(),
+        university: userObj.university || 'COMSATS University Islamabad',
+        department: userObj.department || 'BS Software Engineering',
+        semester: userObj.semester || '6th Semester',
+        rollNumber: userObj.rollNumber || 'FA23-BSE-042',
+        bio: userObj.bio || '',
+        emailReminders: Boolean(userObj.emailReminders ?? true),
+        weeklyDigest: Boolean(userObj.weeklyDigest ?? true),
+        loggedInAt: Date.now(),
+      };
+      window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(sessionPayload));
+    } catch (err) {
+      console.error('Error saving auth session to Local Storage:', err);
+    }
+  }
+
+  /**
+   * Clears the active authentication session from Local Storage and memory.
+   */
+  function clearAuthSessionFromStorage() {
+    try {
+      window.localStorage.removeItem(SESSION_STORAGE_KEY);
+    } catch (err) {
+      console.error('Error clearing auth session from Local Storage:', err);
+    }
+    appState.isAuthenticated = false;
+    appState.currentUser = null;
+    appState.authTokenMemory = null;
+    appState.tasks = [];
+    appState.notifiedOverdueTaskIds = new Set();
+  }
+
+  /**
+   * Loads tasks and profile scoped to the currently logged-in user's unique ID.
+   * If logged out, tasks list remains empty and no user tasks are exposed.
+   */
+  function loadCurrentUserWorkspaceFromStorage() {
+    if (!appState.isAuthenticated || !appState.currentUser?.id) {
+      appState.tasks = [];
+      appState.userProfile = getDefaultProfile();
+      return;
     }
 
-    if (!Array.isArray(appState.tasks) || appState.tasks.length === 0) {
-      appState.tasks = getSampleTasks();
+    const userId = appState.currentUser.id;
+    const userTasksKey = getUserTasksStorageKey(userId);
+    const userProfileKey = getUserProfileStorageKey(userId);
+
+    // 1. Load user-specific Profile
+    let loadedProfile = {
+      ...getDefaultProfile(),
+      ...appState.currentUser,
+      id: userId,
+    };
+    try {
+      const rawUserProfile = window.localStorage.getItem(userProfileKey);
+      if (rawUserProfile) {
+        const parsedProfile = JSON.parse(rawUserProfile);
+        if (parsedProfile && typeof parsedProfile === 'object') {
+          loadedProfile = { ...loadedProfile, ...parsedProfile, id: userId };
+        }
+      }
+    } catch (err) {
+      console.error('Error reading user profile from Local Storage:', err);
+    }
+    appState.userProfile = loadedProfile;
+    saveProfileToStorage();
+
+    // 2. Load user-specific Tasks using unique user ID
+    let loadedTasks = null;
+    try {
+      const rawUserTasks = window.localStorage.getItem(userTasksKey);
+      if (rawUserTasks !== null) {
+        const parsedTasks = JSON.parse(rawUserTasks);
+        if (Array.isArray(parsedTasks)) {
+          loadedTasks = parsedTasks;
+        }
+      }
+    } catch (err) {
+      console.error('Error reading user tasks from Local Storage:', err);
+    }
+
+    if (Array.isArray(loadedTasks)) {
+      appState.tasks = loadedTasks;
+    } else if (userId === 'user-demo-student') {
+      // Seed demo tasks only for the demo student account on its first login
+      appState.tasks = getSampleTasks().map((t) => ({ ...t, userId }));
+      saveTasksToStorage();
+    } else {
+      // Brand-new registered student starts with their own isolated task list
+      appState.tasks = [];
       saveTasksToStorage();
     }
+  }
 
-    // 2. Load User Profile (non-credential profile details only)
-    try {
-      const rawProfile = window.localStorage.getItem(PROFILE_STORAGE_KEY);
-      if (rawProfile) {
-        const parsedProfile = JSON.parse(rawProfile);
-        if (parsedProfile && typeof parsedProfile === 'object') {
-          appState.userProfile = { ...getDefaultProfile(), ...parsedProfile };
-        }
-      } else {
-        saveProfileToStorage();
-      }
-    } catch (err) {
-      console.error('Error reading profile from Local Storage:', err);
-    }
+  /**
+   * Loads users, active session, user-scoped tasks/profile, support tickets, chat, and theme from Local Storage.
+   */
+  function loadStateFromStorage() {
+    loadRegisteredUsersFromStorage();
+    loadAuthSessionFromStorage();
+    loadCurrentUserWorkspaceFromStorage();
 
     // 3. Load Support Tickets
     try {
@@ -1146,7 +1597,8 @@ if (typeof document !== 'undefined') {
           name: appState.userProfile.name,
           topic: 'Academic Categories',
           subject: 'Customizing BS Software Engineering Viva Checklist',
-          message: 'Verified that the Project & Viva Guide modal explains Local Storage and database sync clearly.',
+          message:
+            'Verified that the Project & Viva Guide modal explains Local Storage and database sync clearly.',
           status: 'resolved',
           createdAt: Date.now() - 86400000 * 2,
         },
@@ -1241,16 +1693,27 @@ if (typeof document !== 'undefined') {
   }
 
   function saveTasksToStorage() {
+    if (!appState.isAuthenticated || !appState.currentUser?.id) return;
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.tasks));
+      const userId = appState.currentUser.id;
+      const userTasksKey = getUserTasksStorageKey(userId);
+      const taggedTasks = (Array.isArray(appState.tasks) ? appState.tasks : []).map((t) => ({
+        ...t,
+        userId,
+      }));
+      appState.tasks = taggedTasks;
+      window.localStorage.setItem(userTasksKey, JSON.stringify(taggedTasks));
     } catch (err) {
-      console.error('Error saving tasks to Local Storage:', err);
+      console.error('Error saving user tasks to Local Storage:', err);
     }
   }
 
   function saveProfileToStorage() {
+    if (!appState.isAuthenticated || !appState.currentUser?.id) return;
     try {
+      const userId = appState.currentUser.id;
       const safeProfile = {
+        id: userId,
         name: appState.userProfile.name,
         email: appState.userProfile.email,
         university: appState.userProfile.university,
@@ -1261,7 +1724,19 @@ if (typeof document !== 'undefined') {
         emailReminders: Boolean(appState.userProfile.emailReminders),
         weeklyDigest: Boolean(appState.userProfile.weeklyDigest),
       };
-      window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(safeProfile));
+      window.localStorage.setItem(getUserProfileStorageKey(userId), JSON.stringify(safeProfile));
+      appState.currentUser = { ...appState.currentUser, ...safeProfile };
+      saveAuthSessionToStorage(appState.currentUser);
+
+      // Also update in registeredUsers directory if present
+      const idx = appState.registeredUsers.findIndex((u) => u.id === userId);
+      if (idx !== -1) {
+        appState.registeredUsers[idx] = {
+          ...appState.registeredUsers[idx],
+          ...safeProfile,
+        };
+        saveRegisteredUsersToStorage();
+      }
     } catch (err) {
       console.error('Error saving profile to Local Storage:', err);
     }
@@ -1545,6 +2020,7 @@ if (typeof document !== 'undefined') {
    * Checks current tasks for any task that has become overdue and triggers a toast notification.
    */
   function checkAndNotifyOverdueTasks() {
+    if (!appState.isAuthenticated) return;
     const todayStr = getLocalDateString(0);
     const { newlyOverdueTasks, activeOverdueIds } = detectNewlyOverdueTasks(
       appState.tasks,
@@ -1565,14 +2041,88 @@ if (typeof document !== 'undefined') {
   }
 
   /**
-   * Switches between workspace task views ('dashboard', 'all', 'today', 'upcoming', 'completed')
-   * and dedicated pages ('landing', 'signup', 'login', 'profile', 'about', 'support').
+   * Dynamically updates top navigation, sidebar links, and task action buttons
+   * based on whether the user is logged in or logged out.
+   * - Logged out: show Login & Sign Up; hide Dashboard, Profile, Logout, and sidebar task sections.
+   * - Logged in: show Dashboard, Profile, Logout, and sidebar task sections; hide Login & Sign Up.
    */
-  function navigateToPage(pageName, taskView = null) {
-    appState.currentPage = pageName;
-    if (taskView) {
-      appState.currentView = taskView;
+  function updateNavigationForAuthState() {
+    const loggedIn = Boolean(appState.isAuthenticated);
+
+    document.querySelectorAll('[data-auth-visible="logged-in"]').forEach((el) => {
+      el.classList.toggle('d-none', !loggedIn);
+    });
+
+    document.querySelectorAll('[data-auth-visible="logged-out"]').forEach((el) => {
+      el.classList.toggle('d-none', loggedIn);
+    });
+
+    const sidebarCategories = document.getElementById('sidebarCategoriesSection');
+    if (sidebarCategories) {
+      sidebarCategories.classList.toggle('d-none', !loggedIn);
     }
+
+    const sidebarFooter = document.getElementById('sidebarFooterSection');
+    if (sidebarFooter) {
+      sidebarFooter.classList.toggle('d-none', !loggedIn);
+    }
+
+    const addTaskBtn = document.getElementById('openAddTaskModalBtn');
+    if (addTaskBtn) {
+      addTaskBtn.classList.toggle('d-none', !loggedIn);
+    }
+  }
+
+  /**
+   * Enforces authentication before allowing ANY task-related action
+   * (creating, viewing, editing, deleting, completing, saving, searching, or managing tasks).
+   * If visitor has no registered account, redirects to Sign Up; otherwise redirects to Login.
+   * @param {string} [actionDescription]
+   * @returns {boolean} true if authenticated and allowed; false if blocked and redirected.
+   */
+  function requireAuthForTaskAction(actionDescription = 'manage tasks') {
+    const hasAccounts = Array.isArray(appState.registeredUsers) && appState.registeredUsers.length > 0;
+    const access = resolveTaskActionAccess(appState.isAuthenticated, hasAccounts);
+    if (access.allowed) {
+      return true;
+    }
+
+    taskFormModalInstance?.hide();
+    deleteConfirmModalInstance?.hide();
+
+    const targetPage = access.redirectPage || 'login';
+    navigateToPage(targetPage, null, { skipAuthNotice: true });
+    showNotification(
+      targetPage === 'signup'
+        ? `Please Sign Up to create an account before you can ${actionDescription}.`
+        : `Please Login to your account to ${actionDescription}.`,
+      'warning'
+    );
+    return false;
+  }
+
+  /**
+   * Switches between workspace task views ('dashboard', 'all', 'today', 'upcoming', 'completed')
+   * and dedicated pages ('landing', 'signup', 'login', 'profile', 'about', 'support', 'report').
+   * Enforces strict route protection and synchronizes browser history for back/forward protection.
+   */
+  function navigateToPage(pageName, taskView = null, options = {}) {
+    const access = resolveNavigationAccess(pageName, taskView, appState.isAuthenticated);
+
+    if (!access.allowed) {
+      // Logged-out visitor tried to access Dashboard, Profile, Report, or any task view -> redirect to Login
+      appState.currentPage = access.page; // 'login'
+      if (!options.skipAuthNotice) {
+        showNotification('Please log in to access your Dashboard, Profile, and tasks.', 'warning');
+      }
+    } else {
+      appState.currentPage = access.page;
+      if (access.view) {
+        appState.currentView = access.view;
+      }
+    }
+
+    updateNavigationForAuthState();
 
     const pageMap = {
       workspace: 'pageWorkspace',
@@ -1641,6 +2191,27 @@ if (typeof document !== 'undefined') {
         titleEl.textContent = viewTitles[appState.currentView] || 'Dashboard';
       } else {
         titleEl.textContent = pageTitles[appState.currentPage] || 'Apna Planner';
+      }
+    }
+
+    // Sync URL hash & history state so direct URLs and browser back navigation are protected
+    if (!isHandlingPopState && typeof window !== 'undefined' && window.history) {
+      const targetHash =
+        appState.currentPage === 'workspace'
+          ? `#${appState.currentView || 'dashboard'}`
+          : `#${appState.currentPage}`;
+      const statePayload = {
+        page: appState.currentPage,
+        view: appState.currentPage === 'workspace' ? appState.currentView : null,
+      };
+      try {
+        if (options.replaceHistory || !access.allowed) {
+          window.history.replaceState(statePayload, '', targetHash);
+        } else if (window.location.hash !== targetHash) {
+          window.history.pushState(statePayload, '', targetHash);
+        }
+      } catch {
+        // Ignore history API restrictions in sandboxed environments
       }
     }
 
@@ -2475,6 +3046,7 @@ if (typeof document !== 'undefined') {
    * Opens the Add/Edit Task Modal for creating a new task.
    */
   function openAddTaskModal() {
+    if (!requireAuthForTaskAction('create a task')) return;
     const form = document.getElementById('taskForm');
     form.reset();
     document.getElementById('taskIdInput').value = '';
@@ -2498,6 +3070,7 @@ if (typeof document !== 'undefined') {
    * Opens the Add/Edit Task Modal populated with an existing task's details.
    */
   function openEditTaskModal(taskId) {
+    if (!requireAuthForTaskAction('edit a task')) return;
     const task = appState.tasks.find((t) => t.id === taskId);
     if (!task) return;
 
@@ -2528,6 +3101,7 @@ if (typeof document !== 'undefined') {
    */
   async function handleTaskFormSubmit(event) {
     event.preventDefault();
+    if (!requireAuthForTaskAction('save a task')) return;
     clearValidationErrors();
 
     const taskId = document.getElementById('taskIdInput').value.trim();
@@ -2642,6 +3216,7 @@ if (typeof document !== 'undefined') {
    * Toggles the completed state of a task.
    */
   async function toggleTaskCompletion(taskId) {
+    if (!requireAuthForTaskAction('complete a task')) return;
     const task = appState.tasks.find((t) => t.id === taskId);
     if (!task) return;
 
@@ -2676,6 +3251,7 @@ if (typeof document !== 'undefined') {
   }
 
   function promptDeleteTask(taskId) {
+    if (!requireAuthForTaskAction('delete a task')) return;
     const task = appState.tasks.find((t) => t.id === taskId);
     if (!task) return;
 
@@ -2688,6 +3264,7 @@ if (typeof document !== 'undefined') {
   }
 
   async function confirmDeleteTask() {
+    if (!requireAuthForTaskAction('delete a task')) return;
     if (!appState.taskIdPendingDelete) return;
     const targetId = appState.taskIdPendingDelete;
     appState.tasks = appState.tasks.filter((t) => t.id !== targetId);
@@ -2704,6 +3281,7 @@ if (typeof document !== 'undefined') {
   }
 
   function resetAllFilters() {
+    if (!requireAuthForTaskAction('filter or search tasks')) return;
     appState.searchQuery = '';
     appState.categoryFilter = 'All';
     appState.priorityFilter = 'All';
@@ -2726,7 +3304,9 @@ if (typeof document !== 'undefined') {
   }
 
   /**
-   * Handles Student Sign Up Form submission (Validates, calls backend /api/auth/register, saves profile).
+   * Handles Student Sign Up Form submission.
+   * Registers the user in Local Storage (and backend if available), initializes an isolated task workspace
+   * under their unique user ID, and redirects them to the Login page (does not auto-login).
    */
   async function handleSignupSubmit(event) {
     event.preventDefault();
@@ -2763,44 +3343,70 @@ if (typeof document !== 'undefined') {
       return;
     }
 
-    try {
-      const response = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, password, department, semester }),
-      });
-      if (response.ok) {
-        const data = await response.json();
-        appState.authTokenMemory = data.token;
-        appState.userProfile = { ...appState.userProfile, ...data.user };
-      } else {
-        appState.userProfile = {
-          ...appState.userProfile,
-          name: name.trim(),
-          email: email.trim().toLowerCase(),
-          department: department.trim(),
-          semester,
-        };
-      }
-    } catch {
-      // Fallback when running via static VS Code Live Server without Node backend
-      appState.userProfile = {
-        ...appState.userProfile,
-        name: name.trim(),
-        email: email.trim().toLowerCase(),
-        department: department.trim(),
-        semester,
-      };
+    const registration = registerUserRecord(appState.registeredUsers, {
+      name,
+      email,
+      password,
+      confirmPassword,
+      department,
+      semester,
+    });
+
+    if (!registration.ok) {
+      document.getElementById('signupEmailInput').classList.add('is-invalid');
+      document.getElementById('signupEmailError').textContent =
+        registration.error || 'Could not register account.';
+      showNotification(registration.error || 'Account already exists. Please log in.', 'warning');
+      return;
     }
 
-    saveProfileToStorage();
+    appState.registeredUsers = registration.users;
+    saveRegisteredUsersToStorage();
+
+    // Initialize an empty user-scoped task list & profile under their unique userId
+    const newUserId = registration.user.id;
+    try {
+      window.localStorage.setItem(getUserTasksStorageKey(newUserId), JSON.stringify([]));
+      window.localStorage.setItem(
+        getUserProfileStorageKey(newUserId),
+        JSON.stringify({
+          ...getDefaultProfile(),
+          ...registration.user,
+          id: newUserId,
+        })
+      );
+    } catch (err) {
+      console.error('Error initializing new user storage:', err);
+    }
+
     document.getElementById('signupForm').reset();
-    navigateToPage('workspace', 'dashboard');
-    showNotification(`Welcome to Apna Planner, ${appState.userProfile.name}!`, 'success');
+
+    // Pre-fill Login email for convenience and redirect to Login page as required
+    const loginEmailEl = document.getElementById('loginEmailInput');
+    const loginPasswordEl = document.getElementById('loginPasswordInput');
+    if (loginEmailEl) loginEmailEl.value = registration.user.email;
+    if (loginPasswordEl) loginPasswordEl.value = '';
+
+    navigateToPage('login');
+    showNotification(
+      `Account created for ${registration.user.name}! Please log in to access your Dashboard.`,
+      'success'
+    );
+
+    // Best-effort sync with optional Node backend
+    fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, password, department, semester }),
+    }).catch(() => {
+      // Ignore when running purely client-side
+    });
   }
 
   /**
-   * Handles Student Login Form submission (Validates, calls backend /api/auth/login, loads workspace).
+   * Handles Student Login Form submission.
+   * Validates credentials against registered users in Local Storage, creates an authenticated session,
+   * loads that user's separate tasks by unique user ID, and redirects to the Dashboard.
    */
   async function handleLoginSubmit(event) {
     event.preventDefault();
@@ -2824,35 +3430,65 @@ if (typeof document !== 'undefined') {
       return;
     }
 
-    try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
+    loadRegisteredUsersFromStorage();
+    const authResult = authenticateUserRecord(appState.registeredUsers, { email, password });
 
-      if (response.ok) {
-        const data = await response.json();
-        appState.authTokenMemory = data.token;
-        appState.userProfile = { ...appState.userProfile, ...data.user };
-      } else {
-        // Update active profile email for demo usability
-        appState.userProfile = {
-          ...appState.userProfile,
-          email: email.trim().toLowerCase(),
-        };
+    if (!authResult.ok) {
+      if (authResult.noAccount) {
+        document.getElementById('loginEmailInput').classList.add('is-invalid');
+        document.getElementById('loginEmailError').textContent = authResult.error;
+        // If visitor has no account, redirect them to Sign Up and pre-fill their email
+        const signupEmailEl = document.getElementById('signupEmailInput');
+        if (signupEmailEl) signupEmailEl.value = email.trim();
+        navigateToPage('signup');
+        showNotification(
+          'No account found for that email. Please Sign Up to create your account.',
+          'warning'
+        );
+        return;
       }
-    } catch {
-      appState.userProfile = {
-        ...appState.userProfile,
-        email: email.trim().toLowerCase(),
-      };
+
+      if (authResult.errorField === 'password') {
+        document.getElementById('loginPasswordInput').classList.add('is-invalid');
+        document.getElementById('loginPasswordError').textContent = authResult.error;
+      } else {
+        document.getElementById('loginEmailInput').classList.add('is-invalid');
+        document.getElementById('loginEmailError').textContent = authResult.error;
+      }
+      showNotification(authResult.error || 'Invalid login credentials.', 'danger');
+      return;
     }
 
-    saveProfileToStorage();
+    // Establish authenticated session & load this user's isolated tasks
+    appState.isAuthenticated = true;
+    appState.currentUser = {
+      ...getDefaultProfile(),
+      ...authResult.user,
+      id: authResult.user.id,
+    };
+    saveAuthSessionToStorage(appState.currentUser);
+    loadCurrentUserWorkspaceFromStorage();
+
     document.getElementById('loginForm').reset();
     navigateToPage('workspace', 'dashboard');
-    showNotification(`Logged in as ${appState.userProfile.name}.`, 'success');
+    checkAndNotifyOverdueTasks();
+    showNotification(`Welcome back, ${appState.userProfile.name}!`, 'success');
+
+    // Best-effort sync with optional Node backend
+    fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.token) {
+          appState.authTokenMemory = data.token;
+        }
+      })
+      .catch(() => {
+        // Ignore offline error
+      });
   }
 
   /**
@@ -2864,7 +3500,21 @@ if (typeof document !== 'undefined') {
       return;
     }
     try {
-      await firebaseModule.signInWithPopup(firebaseModule.auth, firebaseModule.googleProvider);
+      const cred = await firebaseModule.signInWithPopup(
+        firebaseModule.auth,
+        firebaseModule.googleProvider
+      );
+      if (cred && cred.user) {
+        appState.isAuthenticated = true;
+        appState.currentUser = {
+          ...getDefaultProfile(),
+          id: cred.user.uid,
+          name: cred.user.displayName || 'Student',
+          email: (cred.user.email || 'student@apnaplanner.edu.pk').toLowerCase(),
+        };
+        saveAuthSessionToStorage(appState.currentUser);
+        loadCurrentUserWorkspaceFromStorage();
+      }
       navigateToPage('workspace', 'dashboard');
       showNotification('Signed in with Google Cloud Auth and synced with Firestore!', 'success');
     } catch (err) {
@@ -2877,6 +3527,7 @@ if (typeof document !== 'undefined') {
    */
   async function handleProfileEditSubmit(event) {
     event.preventDefault();
+    if (!requireAuthForTaskAction('update your profile')) return;
     ['profileNameInput', 'profileEmailInput', 'profileUniversityInput', 'profileDepartmentInput'].forEach(
       (id) => document.getElementById(id)?.classList.remove('is-invalid')
     );
@@ -2903,6 +3554,8 @@ if (typeof document !== 'undefined') {
     }
 
     appState.userProfile = {
+      ...appState.userProfile,
+      id: appState.currentUser?.id || appState.userProfile.id,
       name: name.trim(),
       email: email.trim().toLowerCase(),
       university: university.trim(),
@@ -2971,7 +3624,8 @@ if (typeof document !== 'undefined') {
   }
 
   /**
-   * Handles user Logout action across sidebar and profile page.
+   * Handles user Logout action across top navbar, sidebar, and profile page.
+   * Clears authentication session and returns the user to the Landing Page.
    */
   async function handleLogout() {
     if (appState.authTokenMemory) {
@@ -2983,10 +3637,9 @@ if (typeof document !== 'undefined') {
       } catch {
         // Ignore offline error
       }
-      appState.authTokenMemory = null;
     }
 
-    if (firebaseModule && firebaseModule.auth.currentUser) {
+    if (firebaseModule && firebaseModule.auth?.currentUser) {
       try {
         await firebaseModule.signOut(firebaseModule.auth);
       } catch {
@@ -2994,8 +3647,12 @@ if (typeof document !== 'undefined') {
       }
     }
 
-    navigateToPage('login');
-    showNotification('You have been logged out of your session.', 'primary');
+    taskFormModalInstance?.hide();
+    deleteConfirmModalInstance?.hide();
+    clearAuthSessionFromStorage();
+
+    navigateToPage('landing', null, { replaceHistory: true });
+    showNotification('You have been logged out. Returning to the Landing Page.', 'primary');
   }
 
   /**
@@ -3074,7 +3731,58 @@ if (typeof document !== 'undefined') {
     }
 
     loadStateFromStorage();
-    renderApp();
+
+    // Determine initial route on page load / refresh:
+    // - Logged-out visitor or first-time visitor lands on Landing Page ('landing'),
+    //   or if a direct URL/hash points to a protected route, redirects to Login.
+    // - Logged-in user on refresh stays on Dashboard (or requested route).
+    const requestedRoute = parseRouteFromLocation(window.location.hash, window.location.search);
+    if (requestedRoute.page) {
+      navigateToPage(requestedRoute.page, requestedRoute.view, {
+        replaceHistory: true,
+      });
+    } else if (appState.isAuthenticated) {
+      navigateToPage('workspace', 'dashboard', {
+        replaceHistory: true,
+        skipAuthNotice: true,
+      });
+    } else {
+      navigateToPage('landing', null, {
+        replaceHistory: true,
+        skipAuthNotice: true,
+      });
+    }
+
+    // Protect browser Back/Forward navigation and direct hash changes
+    window.addEventListener('popstate', (event) => {
+      isHandlingPopState = true;
+      try {
+        const statePage = event.state?.page;
+        const stateView = event.state?.view;
+        const fromUrl = parseRouteFromLocation(window.location.hash, window.location.search);
+        const nextPage =
+          statePage || fromUrl.page || (appState.isAuthenticated ? 'workspace' : 'landing');
+        const nextView = stateView || fromUrl.view || 'dashboard';
+        navigateToPage(nextPage, nextView, { replaceHistory: true });
+      } finally {
+        isHandlingPopState = false;
+      }
+    });
+
+    window.addEventListener('hashchange', () => {
+      if (isHandlingPopState) return;
+      const fromHash = parseRouteFromLocation(window.location.hash, window.location.search);
+      if (!fromHash.page) return;
+      const alreadyOnTarget =
+        fromHash.page === appState.currentPage &&
+        (fromHash.page !== 'workspace' ||
+          !fromHash.view ||
+          fromHash.view === appState.currentView);
+      if (!alreadyOnTarget) {
+        navigateToPage(fromHash.page, fromHash.view, { replaceHistory: true });
+      }
+    });
+
     checkAndNotifyOverdueTasks();
     window.setInterval(checkAndNotifyOverdueTasks, 30000);
     initFirebaseIntegration();
@@ -3087,7 +3795,7 @@ if (typeof document !== 'undefined') {
       });
     });
 
-    // Dedicated Page Navigation (Landing, Sign Up, Login, Profile, About, Support)
+    // Dedicated Page Navigation (Landing, Sign Up, Login, Profile, About, Support, Report)
     document.querySelectorAll('[data-nav-page]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
@@ -3100,18 +3808,20 @@ if (typeof document !== 'undefined') {
 
     // Hero CTA Buttons
     document.getElementById('heroGetStartedBtn')?.addEventListener('click', () => {
-      navigateToPage('signup');
+      navigateToPage(appState.isAuthenticated ? 'workspace' : 'signup', 'dashboard');
     });
     document.getElementById('heroLoginBtn')?.addEventListener('click', () => {
-      navigateToPage('login');
+      navigateToPage(appState.isAuthenticated ? 'workspace' : 'login', 'dashboard');
     });
     document.getElementById('heroOpenDashboardBtn')?.addEventListener('click', () => {
+      if (!requireAuthForTaskAction('open the dashboard and manage tasks')) return;
       navigateToPage('workspace', 'dashboard');
     });
 
     // Sidebar Category Quick Filter
     document.querySelectorAll('.category-nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (!requireAuthForTaskAction('filter tasks by category')) return;
         const clickedCat = btn.getAttribute('data-category');
         if (appState.categoryFilter === clickedCat) {
           appState.categoryFilter = 'All';
@@ -3124,6 +3834,7 @@ if (typeof document !== 'undefined') {
     });
 
     document.getElementById('clearSidebarCatBtn')?.addEventListener('click', () => {
+      if (!requireAuthForTaskAction('manage task filters')) return;
       appState.categoryFilter = 'All';
       document.getElementById('filterCategorySelect').value = 'All';
       renderApp();
@@ -3134,23 +3845,30 @@ if (typeof document !== 'undefined') {
     document.getElementById('closeSidebarBtn')?.addEventListener('click', closeMobileSidebar);
     document.getElementById('sidebarOverlay')?.addEventListener('click', closeMobileSidebar);
 
-    // Search, Filter & Sort Controls
+    // Search, Filter & Sort Controls (All protected by authentication check)
     document.getElementById('searchTaskInput')?.addEventListener('input', (e) => {
+      if (!requireAuthForTaskAction('search tasks')) {
+        e.target.value = '';
+        return;
+      }
       appState.searchQuery = e.target.value;
       renderTasksList();
     });
 
     document.getElementById('filterCategorySelect')?.addEventListener('change', (e) => {
+      if (!requireAuthForTaskAction('filter tasks')) return;
       appState.categoryFilter = e.target.value;
       renderTasksList();
     });
 
     document.getElementById('filterPrioritySelect')?.addEventListener('change', (e) => {
+      if (!requireAuthForTaskAction('filter tasks')) return;
       appState.priorityFilter = e.target.value;
       renderTasksList();
     });
 
     document.getElementById('sortTasksSelect')?.addEventListener('change', (e) => {
+      if (!requireAuthForTaskAction('sort tasks')) return;
       appState.sortBy = e.target.value;
       renderTasksList();
     });
@@ -3170,6 +3888,8 @@ if (typeof document !== 'undefined') {
       const actionBtn = e.target.closest('[data-action]');
       if (!actionBtn) return;
 
+      if (!requireAuthForTaskAction('manage tasks')) return;
+
       const action = actionBtn.getAttribute('data-action');
       const taskId = actionBtn.getAttribute('data-task-id');
       if (!taskId) return;
@@ -3188,6 +3908,7 @@ if (typeof document !== 'undefined') {
 
     // Clear Completed Tasks Button
     document.getElementById('clearCompletedBtn')?.addEventListener('click', () => {
+      if (!requireAuthForTaskAction('clear completed tasks')) return;
       const completedTasks = appState.tasks.filter((t) => t.completed);
       if (completedTasks.length === 0) return;
       appState.tasks = appState.tasks.filter((t) => !t.completed);
@@ -3204,15 +3925,18 @@ if (typeof document !== 'undefined') {
 
     // Reset Sample Tasks Button
     document.getElementById('resetSampleDataBtn')?.addEventListener('click', () => {
-      appState.tasks = getSampleTasks();
+      if (!requireAuthForTaskAction('manage sample tasks')) return;
+      const userId = appState.currentUser?.id || 'user-demo-student';
+      appState.tasks = getSampleTasks().map((t) => ({ ...t, userId }));
       saveTasksToStorage();
       resetAllFilters();
       navigateToPage('workspace', 'dashboard');
-      showNotification('Restored default university sample tasks.', 'primary');
+      showNotification('Restored default university sample tasks for your account.', 'primary');
     });
 
     // Offline Backup: Export Tasks to JSON File & Import Tasks from JSON File
     function handleExportTasksJson() {
+      if (!requireAuthForTaskAction('export tasks')) return;
       const todayStr = getLocalDateString(0);
       const jsonContent = serializeTasksToBackupJson(appState.tasks, todayStr);
       const blob = new Blob([jsonContent], { type: 'application/json' });
@@ -3231,6 +3955,7 @@ if (typeof document !== 'undefined') {
     }
 
     function triggerImportFilePicker() {
+      if (!requireAuthForTaskAction('import tasks')) return;
       const fileInput = document.getElementById('importTasksFileInput');
       if (fileInput) {
         fileInput.value = '';
@@ -3239,6 +3964,7 @@ if (typeof document !== 'undefined') {
     }
 
     async function handleImportTasksFileChange(event) {
+      if (!requireAuthForTaskAction('import tasks')) return;
       const fileInput = event.target;
       const file = fileInput?.files?.[0];
       if (!file) return;
@@ -3253,7 +3979,8 @@ if (typeof document !== 'undefined') {
           return;
         }
 
-        appState.tasks = result.tasks;
+        const userId = appState.currentUser?.id || 'user-demo-student';
+        appState.tasks = result.tasks.map((t) => ({ ...t, userId }));
         saveTasksToStorage();
         resetAllFilters();
         navigateToPage('workspace', appState.currentView);
@@ -3267,7 +3994,7 @@ if (typeof document !== 'undefined') {
         );
 
         if (appState.firebaseUid && firebaseModule) {
-          for (const task of result.tasks) {
+          for (const task of appState.tasks) {
             await firebaseModule.saveTaskToCloud(appState.firebaseUid, task, true);
           }
         }
@@ -3296,11 +4023,13 @@ if (typeof document !== 'undefined') {
 
     // Printable Semester Schedule / PDF Report View Controls
     document.getElementById('reportFilterScopeSelect')?.addEventListener('change', (e) => {
+      if (!requireAuthForTaskAction('view schedule reports')) return;
       appState.reportScope = e.target.value || 'all';
       renderScheduleReportPage();
     });
 
     document.getElementById('printScheduleReportBtn')?.addEventListener('click', () => {
+      if (!requireAuthForTaskAction('print schedule reports')) return;
       renderScheduleReportPage();
       showNotification(
         'Opening browser Print / Save as PDF dialog for your Semester Schedule Report...',
@@ -3312,6 +4041,7 @@ if (typeof document !== 'undefined') {
     });
 
     document.getElementById('downloadHtmlReportBtn')?.addEventListener('click', () => {
+      if (!requireAuthForTaskAction('download schedule reports')) return;
       const todayStr = getLocalDateString(0);
       const report = buildSemesterScheduleReport(
         appState.tasks,
@@ -3362,6 +4092,8 @@ if (typeof document !== 'undefined') {
       showNotification(`Password recovery instructions sent to ${resetEmail}.`, 'success');
     });
 
+    document.getElementById('topNavLogout')?.addEventListener('click', handleLogout);
+    document.getElementById('topNavLogoutBtn')?.addEventListener('click', handleLogout);
     document.getElementById('sidebarLogoutBtn')?.addEventListener('click', handleLogout);
     document.getElementById('profileLogoutBtn')?.addEventListener('click', handleLogout);
 

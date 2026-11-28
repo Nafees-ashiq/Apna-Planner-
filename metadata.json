@@ -1,6 +1,8 @@
 {
   "name": "Apna Planner",
-  "description": "A modern, responsive web-based task management application for university students built with HTML5, CSS3, Bootstrap 5, and JavaScript.",
+  "description": "Apna Planner is a modern, responsive web-based task management application designed to help university students organize their academic and personal tasks efficiently. Built with HTML, CSS, JavaScript, and Bootstrap 5, it features task creation, priority management, deadlines, progress tracking, a dashboard, user profiles, and a clean productivity-focused interface. 🚀",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

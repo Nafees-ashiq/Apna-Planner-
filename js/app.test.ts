@@ -21,6 +21,14 @@ import {
   THEMES,
   resolveThemeConfig,
   getSampleTasks,
+  getUserTasksStorageKey,
+  getUserProfileStorageKey,
+  isProtectedPage,
+  resolveNavigationAccess,
+  resolveTaskActionAccess,
+  parseRouteFromLocation,
+  registerUserRecord,
+  authenticateUserRecord,
 } from './app.js';
 
 const TODAY = '2026-11-27';
@@ -378,4 +386,136 @@ test('resolveThemeConfig validates default, light, and dark themes and falls bac
   assert.equal(fallbackCfg.id, 'default');
 });
 
+test('authentication and access control helpers protect routes, actions, and isolate per-user storage keys', () => {
+  // 1. Unique per-user Local Storage keys
+  assert.equal(getUserTasksStorageKey('user-101'), 'apna_planner_tasks_v1_user-101');
+  assert.equal(getUserTasksStorageKey('user-202'), 'apna_planner_tasks_v1_user-202');
+  assert.notEqual(getUserTasksStorageKey('user-101'), getUserTasksStorageKey('user-202'));
+  assert.equal(getUserProfileStorageKey('user-101'), 'apna_planner_profile_v1_user-101');
 
+  // 2. Protected vs Public pages
+  assert.equal(isProtectedPage('workspace'), true);
+  assert.equal(isProtectedPage('profile'), true);
+  assert.equal(isProtectedPage('report'), true);
+  assert.equal(isProtectedPage('landing'), false);
+  assert.equal(isProtectedPage('about'), false);
+  assert.equal(isProtectedPage('support'), false);
+  assert.equal(isProtectedPage('login'), false);
+  assert.equal(isProtectedPage('signup'), false);
+
+  // 3. Logged-out visitor navigation guards
+  const loggedOutToLanding = resolveNavigationAccess('landing', null, false);
+  assert.equal(loggedOutToLanding.allowed, true);
+  assert.equal(loggedOutToLanding.page, 'landing');
+
+  const loggedOutToAbout = resolveNavigationAccess('about', null, false);
+  assert.equal(loggedOutToAbout.allowed, true);
+  assert.equal(loggedOutToAbout.page, 'about');
+
+  const loggedOutToSupport = resolveNavigationAccess('support', null, false);
+  assert.equal(loggedOutToSupport.allowed, true);
+  assert.equal(loggedOutToSupport.page, 'support');
+
+  const loggedOutToDashboard = resolveNavigationAccess('workspace', 'dashboard', false);
+  assert.equal(loggedOutToDashboard.allowed, false);
+  assert.equal(loggedOutToDashboard.page, 'login');
+  assert.equal(loggedOutToDashboard.redirectReason, 'auth_required');
+
+  const loggedOutToProfile = resolveNavigationAccess('profile', null, false);
+  assert.equal(loggedOutToProfile.allowed, false);
+  assert.equal(loggedOutToProfile.page, 'login');
+
+  // 4. Logged-in user navigation guards
+  const loggedInToDashboard = resolveNavigationAccess('workspace', 'today', true);
+  assert.equal(loggedInToDashboard.allowed, true);
+  assert.equal(loggedInToDashboard.page, 'workspace');
+  assert.equal(loggedInToDashboard.view, 'today');
+
+  const loggedInToLogin = resolveNavigationAccess('login', null, true);
+  assert.equal(loggedInToLogin.allowed, true);
+  assert.equal(loggedInToLogin.page, 'workspace');
+  assert.equal(loggedInToLogin.view, 'dashboard');
+
+  // 5. Task action access control
+  const guestWithoutAccount = resolveTaskActionAccess(false, false);
+  assert.equal(guestWithoutAccount.allowed, false);
+  assert.equal(guestWithoutAccount.redirectPage, 'signup');
+
+  const guestWithAccount = resolveTaskActionAccess(false, true);
+  assert.equal(guestWithAccount.allowed, false);
+  assert.equal(guestWithAccount.redirectPage, 'login');
+
+  const authenticatedAction = resolveTaskActionAccess(true, true);
+  assert.equal(authenticatedAction.allowed, true);
+  assert.equal(authenticatedAction.redirectPage, null);
+
+  // 6. Direct URL hash / query parsing
+  assert.deepEqual(parseRouteFromLocation('#dashboard', ''), { page: 'workspace', view: 'dashboard' });
+  assert.deepEqual(parseRouteFromLocation('#upcoming', ''), { page: 'workspace', view: 'upcoming' });
+  assert.deepEqual(parseRouteFromLocation('#profile', ''), { page: 'profile', view: null });
+  assert.deepEqual(parseRouteFromLocation('#about', ''), { page: 'about', view: null });
+  assert.deepEqual(parseRouteFromLocation('', '?page=workspace&view=today'), {
+    page: 'workspace',
+    view: 'today',
+  });
+});
+
+test('registerUserRecord and authenticateUserRecord manage multi-user accounts with unique user IDs', () => {
+  // 1. Register Student A
+  const regA = registerUserRecord([], {
+    name: 'Bilal Ahmed',
+    email: 'bilal@arid.edu.pk',
+    password: 'Password123',
+    confirmPassword: 'Password123',
+    department: 'BS Software Engineering',
+    semester: '6th Semester',
+  });
+  assert.equal(regA.ok, true);
+  assert.ok(regA.user.id.startsWith('user-'));
+  assert.equal(regA.user.email, 'bilal@arid.edu.pk');
+  assert.equal(regA.users.length, 1);
+
+  // 2. Duplicate registration with same email fails
+  const regDup = registerUserRecord(regA.users, {
+    name: 'Bilal Duplicate',
+    email: 'BILAL@arid.edu.pk',
+    password: 'Password123',
+  });
+  assert.equal(regDup.ok, false);
+  assert.ok(regDup.error?.includes('already exists'));
+
+  // 3. Register Student B and verify distinct user ID
+  const regB = registerUserRecord(regA.users, {
+    name: 'Sara Malik',
+    email: 'sara@arid.edu.pk',
+    password: 'Password456',
+  });
+  assert.equal(regB.ok, true);
+  assert.notEqual(regA.user.id, regB.user.id);
+  assert.equal(regB.users.length, 2);
+
+  // 4. Authenticate Student A with valid credentials
+  const authSuccess = authenticateUserRecord(regB.users, {
+    email: 'bilal@arid.edu.pk',
+    password: 'Password123',
+  });
+  assert.equal(authSuccess.ok, true);
+  assert.equal(authSuccess.user.id, regA.user.id);
+  assert.equal(authSuccess.user.name, 'Bilal Ahmed');
+
+  // 5. Authenticate with wrong password fails
+  const authWrongPass = authenticateUserRecord(regB.users, {
+    email: 'bilal@arid.edu.pk',
+    password: 'WrongPassword',
+  });
+  assert.equal(authWrongPass.ok, false);
+  assert.equal(authWrongPass.errorField, 'password');
+
+  // 6. Authenticate with unregistered email flags noAccount: true
+  const authNoAccount = authenticateUserRecord(regB.users, {
+    email: 'unknown@arid.edu.pk',
+    password: 'Password123',
+  });
+  assert.equal(authNoAccount.ok, false);
+  assert.equal(authNoAccount.noAccount, true);
+});

@@ -3,12 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Apna Planner — University Student Task Management</title>
-    <meta name="description" content="A modern, responsive web-based task management application for university students built with HTML5, CSS3, Bootstrap 5, and JavaScript." />
-    <meta property="og:title" content="Apna Planner — University Student Task Management" />
-    <meta property="og:description" content="A modern, responsive web-based task management application for university students built with HTML5, CSS3, Bootstrap 5, and JavaScript." />
+    <title>Apna Planner</title>
+    <meta name="description" content="Apna Planner is a modern, responsive web-based task management application designed to help university students organize their academic and personal tasks efficiently. Built with HTML, CSS, JavaScript, and Bootstrap 5, it features task creation, priority management, deadlines, progress tracking, a dashboard, user profiles, and a clean productivity-focused interface. 🚀" />
+    <meta property="og:title" content="Apna Planner" />
+    <meta property="og:description" content="Apna Planner is a modern, responsive web-based task management application designed to help university students organize their academic and personal tasks efficiently. Built with HTML, CSS, JavaScript, and Bootstrap 5, it features task creation, priority management, deadlines, progress tracking, a dashboard, user profiles, and a clean productivity-focused interface. 🚀" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.ico" />
 
     <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -48,48 +49,48 @@
           <div class="nav-section">
             <p class="nav-section-title">Main Menu</p>
             <nav class="sidebar-nav" aria-label="Primary Navigation">
-              <button type="button" class="sidebar-link" data-nav-page="landing" id="navPageLanding">
+              <button type="button" class="sidebar-link active" data-nav-page="landing" id="navPageLanding">
                 <span class="sidebar-link-main">
                   <i class="bi bi-house-door"></i>
                   <span>Home</span>
                 </span>
               </button>
-              <button type="button" class="sidebar-link active" data-view="dashboard" id="navViewDashboard">
+              <button type="button" class="sidebar-link d-none" data-view="dashboard" data-auth-visible="logged-in" id="navViewDashboard">
                 <span class="sidebar-link-main">
                   <i class="bi bi-grid-1x2"></i>
                   <span>Dashboard</span>
                 </span>
                 <span class="sidebar-count tabular-nums" id="navCountDashboard">0</span>
               </button>
-              <button type="button" class="sidebar-link" data-view="all" id="navViewAll">
+              <button type="button" class="sidebar-link d-none" data-view="all" data-auth-visible="logged-in" id="navViewAll">
                 <span class="sidebar-link-main">
                   <i class="bi bi-list-task"></i>
                   <span>All Tasks</span>
                 </span>
                 <span class="sidebar-count tabular-nums" id="navCountAll">0</span>
               </button>
-              <button type="button" class="sidebar-link" data-view="today" id="navViewToday">
+              <button type="button" class="sidebar-link d-none" data-view="today" data-auth-visible="logged-in" id="navViewToday">
                 <span class="sidebar-link-main">
                   <i class="bi bi-calendar-check"></i>
                   <span>Today's Tasks</span>
                 </span>
                 <span class="sidebar-count tabular-nums" id="navCountToday">0</span>
               </button>
-              <button type="button" class="sidebar-link" data-view="upcoming" id="navViewUpcoming">
+              <button type="button" class="sidebar-link d-none" data-view="upcoming" data-auth-visible="logged-in" id="navViewUpcoming">
                 <span class="sidebar-link-main">
                   <i class="bi bi-calendar-event"></i>
                   <span>Upcoming</span>
                 </span>
                 <span class="sidebar-count tabular-nums" id="navCountUpcoming">0</span>
               </button>
-              <button type="button" class="sidebar-link" data-view="completed" id="navViewCompleted">
+              <button type="button" class="sidebar-link d-none" data-view="completed" data-auth-visible="logged-in" id="navViewCompleted">
                 <span class="sidebar-link-main">
                   <i class="bi bi-check2-circle"></i>
                   <span>Completed</span>
                 </span>
                 <span class="sidebar-count tabular-nums" id="navCountCompleted">0</span>
               </button>
-              <button type="button" class="sidebar-link" data-nav-page="report" id="navPageReport">
+              <button type="button" class="sidebar-link d-none" data-nav-page="report" data-auth-visible="logged-in" id="navPageReport">
                 <span class="sidebar-link-main">
                   <i class="bi bi-file-earmark-pdf"></i>
                   <span>Schedule Report / PDF</span>
@@ -102,7 +103,7 @@
           <div class="nav-section">
             <p class="nav-section-title">Account &amp; Portal</p>
             <nav class="sidebar-nav" aria-label="Account and Info Navigation">
-              <button type="button" class="sidebar-link" data-nav-page="profile" id="navPageProfile">
+              <button type="button" class="sidebar-link d-none" data-nav-page="profile" data-auth-visible="logged-in" id="navPageProfile">
                 <span class="sidebar-link-main">
                   <i class="bi bi-person-badge"></i>
                   <span>Profile</span>
@@ -120,19 +121,19 @@
                   <span>Support</span>
                 </span>
               </button>
-              <button type="button" class="sidebar-link" data-nav-page="login" id="navPageLogin">
+              <button type="button" class="sidebar-link" data-nav-page="login" data-auth-visible="logged-out" id="navPageLogin">
                 <span class="sidebar-link-main">
                   <i class="bi bi-box-arrow-in-right"></i>
                   <span>Login</span>
                 </span>
               </button>
-              <button type="button" class="sidebar-link" data-nav-page="signup" id="navPageSignup">
+              <button type="button" class="sidebar-link" data-nav-page="signup" data-auth-visible="logged-out" id="navPageSignup">
                 <span class="sidebar-link-main">
                   <i class="bi bi-person-plus"></i>
                   <span>Sign Up</span>
                 </span>
               </button>
-              <button type="button" class="sidebar-link text-danger" id="sidebarLogoutBtn">
+              <button type="button" class="sidebar-link text-danger d-none" data-auth-visible="logged-in" id="sidebarLogoutBtn">
                 <span class="sidebar-link-main">
                   <i class="bi bi-box-arrow-right"></i>
                   <span>Logout</span>
@@ -142,7 +143,7 @@
           </div>
 
           <!-- Academic Categories Quick Filter -->
-          <div class="nav-section">
+          <div class="nav-section d-none" id="sidebarCategoriesSection" data-auth-visible="logged-in">
             <div class="d-flex align-items-center justify-content-between mb-2 px-2">
               <p class="nav-section-title mb-0 px-0">Categories</p>
               <button type="button" class="btn-text-reset d-none" id="clearSidebarCatBtn" aria-label="Show all categories">
@@ -190,7 +191,7 @@
         </div>
 
         <!-- Sidebar Footer: Semester Progress & Project Guide -->
-        <div class="sidebar-footer">
+        <div class="sidebar-footer d-none" id="sidebarFooterSection" data-auth-visible="logged-in">
           <div class="semester-progress-box">
             <div class="d-flex justify-content-between align-items-center mb-1">
               <span class="progress-label">Completion Rate</span>
@@ -240,19 +241,22 @@
             <div class="header-breadcrumb">
               <span class="breadcrumb-root" id="headerSubLabel">BS Software Engineering</span>
               <span class="breadcrumb-sep" aria-hidden="true">/</span>
-              <h1 class="current-view-title" id="currentViewTitle">Dashboard</h1>
+              <h1 class="current-view-title" id="currentViewTitle">Home</h1>
             </div>
           </div>
 
           <!-- Zone 2: Concise Top Nav Links -->
           <nav class="header-top-nav d-none d-xl-flex" aria-label="Top Workspace Navigation">
-            <button type="button" class="top-nav-link" data-nav-page="landing" id="topNavLanding">Home</button>
-            <button type="button" class="top-nav-link active" data-view="dashboard" id="topNavDashboard">Dashboard</button>
-            <button type="button" class="top-nav-link" data-view="all" id="topNavAllTasks">All Tasks</button>
-            <button type="button" class="top-nav-link" data-nav-page="report" id="topNavReport">Report / PDF</button>
-            <button type="button" class="top-nav-link" data-nav-page="profile" id="topNavProfile">Profile</button>
+            <button type="button" class="top-nav-link active" data-nav-page="landing" id="topNavLanding">Home</button>
+            <button type="button" class="top-nav-link d-none" data-view="dashboard" data-auth-visible="logged-in" id="topNavDashboard">Dashboard</button>
+            <button type="button" class="top-nav-link d-none" data-view="all" data-auth-visible="logged-in" id="topNavAllTasks">All Tasks</button>
+            <button type="button" class="top-nav-link d-none" data-nav-page="report" data-auth-visible="logged-in" id="topNavReport">Report / PDF</button>
+            <button type="button" class="top-nav-link d-none" data-nav-page="profile" data-auth-visible="logged-in" id="topNavProfile">Profile</button>
             <button type="button" class="top-nav-link" data-nav-page="about" id="topNavAbout">About</button>
             <button type="button" class="top-nav-link" data-nav-page="support" id="topNavSupport">Support</button>
+            <button type="button" class="top-nav-link" data-nav-page="login" data-auth-visible="logged-out" id="topNavLogin">Login</button>
+            <button type="button" class="top-nav-link" data-nav-page="signup" data-auth-visible="logged-out" id="topNavSignup">Sign Up</button>
+            <button type="button" class="top-nav-link text-danger d-none" data-auth-visible="logged-in" id="topNavLogout">Logout</button>
           </nav>
 
           <!-- Zone 3: Theme Switcher & Primary Action -->
@@ -305,7 +309,7 @@
           <!-- ================================================================
                PAGE 1: EXISTING TASK DASHBOARD & TASK VIEWS (PRESERVED)
                ================================================================ -->
-          <div id="pageWorkspace" class="content-container page-view">
+          <div id="pageWorkspace" class="content-container page-view d-none">
             <!-- Statistics Summary Strip -->
             <section class="stats-section" aria-label="Task Statistics">
               <div class="stats-grid">
@@ -555,7 +559,7 @@
           <!-- ================================================================
                PAGE 2: LANDING PAGE ("Plan Smarter. Achieve More.")
                ================================================================ -->
-          <div id="pageLanding" class="content-container page-view d-none">
+          <div id="pageLanding" class="content-container page-view">
             <!-- Hero Split Section -->
             <section class="surface-card hero-card" aria-label="Apna Planner Hero">
               <div class="row g-4 align-items-stretch">
